@@ -1,0 +1,8 @@
+{
+  "name": "yorozu-app",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "unpdf": "2.2.3"
+  }
+}

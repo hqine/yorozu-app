@@ -1,0 +1,10 @@
+name = "yorozu-app-review"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "../.wrangler/review-public"
+binding = "ASSETS"
+run_worker_first = true

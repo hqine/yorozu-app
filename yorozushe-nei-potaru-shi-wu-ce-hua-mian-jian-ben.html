@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>よろず社内ポータル 事務側 画面見本</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --main:#2E7D32; --accent:#43A047; --highlight:#E8F5E9;
+        --bg:#FFFFFF; --surface:#FFFFFF; --surface2:#F6F9F6;
+        --ink:#212121; --ink2:#5A665A; --line:#DCE5DC; --line2:#C9D6C9;
+        --gray:#757575; --gray-bg:#F1F1EF; --gray-line:#D8D8D3;
+        --amber:#B07D10; --amber-strong:#F9A825; --amber-bg:#FFF8E1; --amber-line:#F0D48A;
+        --red:#C62828; --red-bg:#FDECEA; --red-line:#F0A9A3;
+        --shadow:0 1px 3px rgba(33,50,33,.10),0 4px 14px rgba(33,50,33,.06);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10140F; --surface:#181E17; --surface2:#1D241C;
+          --ink:#EDF2EC; --ink2:#A9B8A7; --line:#2E3A2D; --line2:#3C4C3B;
+          --highlight:#1E3320; --gray-bg:#262826; --gray-line:#3A3B38;
+          --amber-bg:#33300F; --amber-line:#6B5E1E; --amber:#F2C14E;
+          --red-bg:#3A1712; --red-line:#7A322B;
+          --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+        font-size:15px; line-height:1.55;
+      }
+      .wrap{ max-width:1180px; margin:0 auto; padding:0 16px 56px; }
+
+      /* ===== 事務エリア バー ===== */
+      .office-bar{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        padding:12px 0 10px;
+      }
+      .office-bar .tag{
+        background:var(--main); color:#fff; font-weight:700; font-size:13px;
+        padding:4px 12px; border-radius:999px; letter-spacing:.04em;
+      }
+      .office-bar .who{ font-size:13px; color:var(--ink2); }
+      .office-bar .who b{ color:var(--ink); }
+      .flow{ margin-left:auto; display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink2); flex-wrap:wrap; }
+      .flow .fstep{ background:var(--surface2); border:1px solid var(--line); border-radius:6px; padding:2px 8px; white-space:nowrap; }
+      .flow .farr{ color:var(--accent); font-weight:700; }
+      @media (max-width:760px){ .flow{ display:none; } }
+
+      /* ===== タブ ===== */
+      .tabs{
+        position:sticky; top:0; z-index:40; background:var(--bg);
+        display:flex; gap:6px; padding:10px 0; overflow-x:auto; scrollbar-width:none;
+        border-bottom:2px solid var(--line);
+      }
+      .tabs::-webkit-scrollbar{ display:none; }
+      .tab{
+        flex:1 0 auto; display:flex; align-items:center; gap:8px; justify-content:center;
+        border:1.5px solid var(--line2); background:var(--surface); color:var(--ink);
+        border-radius:10px; padding:9px 14px; font:inherit; font-size:14px; font-weight:700;
+        cursor:pointer; min-height:44px; white-space:nowrap;
+      }
+      .tab .num{
+        width:22px; height:22px; border-radius:50%; flex:none;
+        background:var(--highlight); color:var(--main);
+        display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:900;
+      }
+      .tab .badge{
+        background:var(--amber-strong); color:#3E2723; font-size:11px; font-weight:900;
+        border-radius:999px; padding:1px 7px; line-height:1.5;
+      }
+      .tab[aria-selected="true"]{ background:var(--main); border-color:var(--main); color:#fff; }
+      .tab[aria-selected="true"] .num{ background:#fff; color:var(--main); }
+      .tab:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
+
+      .screen{ display:none; padding-top:18px; }
+      .screen.active{ display:block; }
+      .screen h2{ font-size:19px; margin:0 0 4px; font-weight:900; }
+      .screen .sub{ color:var(--ink2); font-size:13px; margin:0 0 14px; }
+
+      /* ===== 共通部品 ===== */
+      .pill{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; border-radius:999px; padding:2px 9px; white-space:nowrap; }
+      .pill-unconfirmed{ background:var(--gray-bg); color:var(--gray); border:1px solid var(--gray-line); }
+      .pill-tentative{ background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber-line); }
+      .pill-confirmed{ background:var(--highlight); color:var(--main); border:1px solid var(--accent); }
+      .pill-done{ background:var(--main); color:#fff; border:1px solid var(--main); }
+      .caseid{ font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+      .btn{
+        font:inherit; font-weight:700; font-size:14px; cursor:pointer;
+        border-radius:9px; border:1.5px solid var(--main); padding:8px 18px; min-height:40px;
+        background:var(--main); color:#fff;
+      }
+      .btn.ghost{ background:var(--surface); color:var(--main); }
+      .btn.gray{ background:var(--surface); color:var(--ink2); border-color:var(--line2); }
+      .btn:disabled{ opacity:.55; cursor:default; }
+      .btn-sm{ padding:5px 12px; min-height:36px; font-size:13px; border-radius:8px; }
+
+      /* ===== 1. PDF確認 ===== */
+      .pdf-layout{ display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start; }
+      @media (max-width:860px){ .pdf-layout{ grid-template-columns:1fr; } }
+      .queue{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); }
+      .queue h3{ margin:0; padding:10px 14px; font-size:13px; background:var(--surface2); border-bottom:1px solid var(--line); color:var(--ink2); letter-spacing:.03em; }
+      .qitem{ display:block; width:100%; text-align:left; font:inherit; background:var(--surface); border:0; border-bottom:1px solid var(--line); padding:11px 14px; cursor:pointer; color:var(--ink); }
+      .qitem:last-child{ border-bottom:0; }
+      .qitem.sel{ background:var(--highlight); box-shadow:inset 4px 0 0 var(--main); }
+      .qitem .q1{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+      .qitem .qsite{ font-weight:700; font-size:14px; margin-top:2px; }
+      .qitem .qmeta{ font-size:12px; color:var(--ink2); }
+
+      .doc{
+        border:1.5px solid var(--line2); border-radius:6px; background:var(--surface);
+        box-shadow:var(--shadow); overflow:hidden;
+      }
+      .doc-head{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        padding:13px 18px; border-bottom:3px double var(--line2);
+      }
+      .doc-head .doc-title{ font-size:17px; font-weight:900; letter-spacing:.14em; }
+      .doc-head .spacer{ flex:1; }
+      .doc table{ width:100%; border-collapse:collapse; }
+      .doc th, .doc td{ border-bottom:1px solid var(--line); padding:0; vertical-align:middle; }
+      .doc th{
+        width:168px; background:var(--surface2); color:var(--ink2); font-size:12.5px; font-weight:700;
+        text-align:left; padding:9px 12px; letter-spacing:.03em;
+      }
+      .doc td{ padding:5px 10px 5px 4px; }
+      .doc tr:last-child th, .doc tr:last-child td{ border-bottom:0; }
+      .doc input[type="text"], .doc textarea{
+        width:100%; border:1px solid transparent; background:transparent; color:var(--ink);
+        font:inherit; font-size:14.5px; padding:6px 8px; border-radius:6px;
+      }
+      .doc textarea{ resize:vertical; min-height:38px; line-height:1.5; }
+      .doc input[type="text"]:hover, .doc textarea:hover{ border-color:var(--line); }
+      .doc input[type="text"]:focus, .doc textarea:focus{ border-color:var(--accent); background:var(--surface); outline:none; }
+      .doc .pair{ display:flex; gap:8px; }
+      .doc .pair input{ flex:1; min-width:0; }
+      .doc textarea.wrap1{ min-height:0; resize:none; overflow:visible; line-height:1.45; }
+      @media (max-width:640px){
+        .tabs{ flex-wrap:wrap; overflow-x:visible; }
+        .tab{ flex:1 1 30%; font-size:13px; padding:8px 8px; gap:6px; }
+        .doc table, .doc tbody, .doc tr, .doc th, .doc td{ display:block; width:100%; }
+        .doc th{ padding:8px 12px 0; border-bottom:0; white-space:normal; }
+        .doc td{ padding:1px 8px 7px; }
+        .doc tr{ border-bottom:1px solid var(--line); }
+        .doc tr:last-child{ border-bottom:0; }
+        .doc textarea.wrap1{ overflow:visible; }
+      }
+      .doc-foot{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        padding:13px 18px; background:var(--surface2); border-top:1px solid var(--line);
+      }
+      .doc-foot .note{ font-size:12px; color:var(--ink2); }
+      .doc-foot .spacer{ flex:1; }
+
+      /* ===== 作業依頼書フォーム（PDF確認） ===== */
+      .form-doc{ background:#fff; color:#191919; }
+      .fd-statusbar{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        padding:10px 14px; border-bottom:1px solid var(--line); background:var(--surface2);
+      }
+      .fd-statusbar .spacer{ flex:1; }
+      .fd-paper{ padding:16px 18px 18px; }
+      .fd-head{ display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:start; margin-bottom:6px; }
+      .fd-left input{
+        width:100%; max-width:210px; border:1px solid transparent; background:transparent; color:#191919;
+        font:inherit; font-size:14.5px; font-weight:700; padding:3px 4px; border-bottom:2px solid #191919;
+      }
+      .fd-onchu{ font-size:15px; font-weight:700; margin-top:6px; }
+      .fd-title{
+        font-size:21px; font-weight:900; letter-spacing:.28em; text-align:center;
+        border-bottom:2.5px solid #191919; padding:2px 14px 4px; white-space:nowrap;
+      }
+      .fd-right{ text-align:left; justify-self:end; font-size:12.5px; line-height:1.6; }
+      .fd-right .fd-reqdate{ font-weight:700; font-size:13.5px; border-bottom:1.5px solid #191919; padding-bottom:2px; margin-bottom:4px; }
+      .fd-right input{
+        width:96px; border:1px solid transparent; background:transparent; color:#191919;
+        font:inherit; font-size:13.5px; font-weight:700; padding:1px 3px;
+      }
+      .fd-left input:hover, .fd-right input:hover{ border-color:#B9C9D6; }
+      .fd-left input:focus, .fd-right input:focus{ border-color:#5B84AE; outline:none; background:#F4F9FD; }
+      .fd-date{
+        display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:2px;
+        white-space:nowrap; text-align:center; font-size:17px; font-weight:900; letter-spacing:.12em; margin:10px 0 12px;
+      }
+      .doc .fd-date input{
+        width:52px; flex:none; text-align:center; border:1px solid transparent; background:transparent; color:#191919;
+        font:inherit; font-size:17px; font-weight:900; padding:1px 2px;
+      }
+      .doc .fd-date input.dow{ width:34px; }
+      .fd-date input:hover{ border-color:#B9C9D6; }
+      .fd-date input:focus{ border-color:#5B84AE; outline:none; background:#F4F9FD; }
+      .fd-table{ width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:14px; }
+      .fd-table th, .fd-table td{ border:1.2px solid #3A3A3A; padding:0; vertical-align:middle; }
+      .fd-table th{
+        background:#DCE9F7; color:#191919; font-size:12.5px; font-weight:700;
+        text-align:center; padding:7px 4px; letter-spacing:.02em; width:auto;
+      }
+      .fd-table td{ padding:3px 6px; background:#fff; }
+      .fd-table input[type="text"], .fd-table textarea{
+        width:100%; border:1px solid transparent; background:transparent; color:#191919;
+        font:inherit; font-size:13.5px; padding:4px 5px; border-radius:4px; min-width:0;
+      }
+      .fd-table textarea{ resize:vertical; min-height:30px; line-height:1.45; }
+      .fd-table input[type="text"]:hover, .fd-table textarea:hover{ border-color:#B9C9D6; }
+      .fd-table input[type="text"]:focus, .fd-table textarea:focus{ border-color:#5B84AE; background:#F4F9FD; outline:none; }
+      .fd-inline{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+      .fd-inline .fd-lab{
+        background:#DCE9F7; border:1px solid #9FB8D2; font-size:12px; font-weight:700;
+        padding:3px 8px; white-space:nowrap;
+      }
+      .fd-inline input{ flex:1; min-width:70px; }
+      .fd-inline input.narrow{ flex:0 1 90px; }
+      .fd-flex{ display:flex; gap:16px; align-items:flex-start; margin-bottom:14px; }
+      .fd-flex .fd-table{ margin-bottom:0; }
+      .doc .fd-flex > .fd-table{ width:auto; }
+      .fd-flex > .fd-table:first-child{ flex:1 1 auto; min-width:0; }
+      .doc .fd-flex > .fd-stamps{ width:250px; flex:0 0 250px; }
+      .fd-stamps td{ height:64px; }
+      .fd-apply{ border:1.2px solid #3A3A3A; margin-bottom:14px; }
+      .fd-apply .fd-apply-head{
+        font-size:12px; padding:5px 8px; border-bottom:1px solid #B9C9D6; color:#191919;
+      }
+      .fd-apply textarea{
+        width:100%; border:0; background:transparent; color:#191919; font:inherit; font-size:13.5px;
+        padding:6px 8px; resize:vertical; min-height:56px; display:block;
+      }
+      .fd-apply textarea:focus{ background:#F4F9FD; outline:none; }
+      .fd-apply .fd-apply-foot{
+        display:flex; justify-content:flex-end; gap:0; border-top:1px solid #B9C9D6; flex-wrap:wrap;
+      }
+      .fd-apply .fd-apply-foot .cell{
+        display:flex; align-items:center; gap:4px; border-left:1px solid #B9C9D6; padding:3px 8px; font-size:12.5px; font-weight:700;
+      }
+      .fd-apply .fd-apply-foot input{
+        width:74px; border:1px solid transparent; background:transparent; color:#191919;
+        font:inherit; font-size:13px; padding:2px 4px;
+      }
+      .fd-apply .fd-apply-foot input:hover{ border-color:#B9C9D6; }
+      .fd-apply .fd-apply-foot input:focus{ border-color:#5B84AE; background:#F4F9FD; outline:none; }
+      .fd-gosya-head{ font-size:14px; font-weight:900; margin:2px 0 3px; }
+      .fd-gosya-head u{ text-underline-offset:3px; }
+      .fd-gosya-note{ font-size:11.5px; margin:0 0 6px; }
+      @media (max-width:640px){
+        .fd-paper{ padding:12px 10px 14px; }
+        .fd-head{ grid-template-columns:1fr; }
+        .fd-title{ justify-self:center; }
+        .fd-right{ justify-self:start; }
+        .fd-table th{ font-size:10.5px; padding:5px 2px; }
+        .fd-table input[type="text"], .fd-table textarea{ font-size:12px; padding:3px 3px; }
+        .fd-flex{ flex-direction:row; gap:10px; }
+        .doc .fd-flex table{ display:table; }
+        .doc .fd-flex tbody{ display:table-row-group; }
+        .doc .fd-flex tr{ display:table-row; border-bottom:0; }
+        .doc .fd-flex th, .doc .fd-flex td{ display:table-cell; width:auto; }
+        .doc .fd-flex > .fd-stamps{ width:148px; flex-basis:148px; }
+        .fd-date{ font-size:15px; letter-spacing:.08em; }
+        .doc .fd-date input{ font-size:15px; width:44px; }
+        .doc .fd-date input.dow{ width:30px; }
+      }
+
+      /* ===== 2. 見積もり ===== */
+      .est-layout{ display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start; }
+      @media (max-width:860px){ .est-layout{ grid-template-columns:1fr; } }
+      .est-list{ display:flex; flex-direction:column; gap:8px; }
+      .est-item{
+        display:flex; align-items:center; gap:10px; text-align:left; font:inherit; cursor:pointer;
+        background:var(--surface); border:1.5px solid var(--line2); border-radius:11px; padding:11px 13px; color:var(--ink);
+      }
+      .est-item.sel{ border-color:var(--main); background:var(--highlight); }
+      .est-item .e-main{ flex:1; min-width:0; }
+      .est-item .e-site{ font-weight:700; font-size:14px; }
+      .est-item .e-meta{ font-size:12px; color:var(--ink2); }
+      .est-item .e-fee{ font-weight:900; color:var(--main); font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .est-item .e-fee.none{ color:var(--gray); font-weight:700; font-size:12.5px; }
+      .fee-panel{
+        border:1.5px solid var(--amber-line); background:var(--amber-bg); border-radius:12px;
+        padding:13px 16px; margin-bottom:14px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+      }
+      .fee-panel label{ font-weight:900; font-size:14px; }
+      .fee-panel .fee-input{ display:flex; align-items:center; gap:6px; }
+      .fee-panel input{
+        width:170px; font:inherit; font-size:19px; font-weight:900; text-align:right;
+        border:1.5px solid var(--amber-line); border-radius:8px; padding:7px 10px;
+        background:var(--surface); color:var(--ink); font-variant-numeric:tabular-nums;
+      }
+      .fee-panel .yen{ font-weight:900; font-size:16px; }
+      .fee-panel .fp-note{ font-size:12px; color:var(--ink2); }
+      .doc .money{ text-align:right; font-variant-numeric:tabular-nums; font-weight:700; font-size:15px; padding-right:14px !important; }
+      .doc .money.big{ font-size:19px; font-weight:900; color:var(--main); }
+      .doc td.money-cell{ padding:9px 10px; }
+      .doc .fee-reflect{ background:var(--amber-bg); }
+
+      /* ===== 3. カレンダー ===== */
+      .legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--ink2); margin:2px 0 12px; align-items:center; }
+      .legend .dot{ width:11px; height:11px; border-radius:3px; display:inline-block; vertical-align:-1px; margin-right:5px; }
+      .cal-card{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); margin-bottom:18px; }
+      .cal-head{ display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--surface2); border-bottom:1px solid var(--line); }
+      .cal-head .ym{ font-weight:900; font-size:16px; }
+      .cal-head button{
+        font:inherit; font-size:13px; font-weight:700; cursor:pointer; min-height:36px;
+        border:1px solid var(--line2); background:var(--surface); color:var(--ink); border-radius:8px; padding:4px 12px;
+      }
+      .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); }
+      .cal-grid .dow{ text-align:center; font-size:11.5px; font-weight:700; color:var(--ink2); padding:7px 0 3px; }
+      .cal-grid .dow.sun{ color:var(--red); } .cal-grid .dow.sat{ color:#1565C0; }
+      @media (prefers-color-scheme: dark){ .cal-grid .dow.sat{ color:#7FB3E8; } }
+      .cal-cell{
+        min-height:64px; border-top:1px solid var(--line); border-left:1px solid var(--line);
+        padding:5px 6px; cursor:pointer; background:var(--surface); font:inherit; text-align:left; color:var(--ink);
+        display:flex; flex-direction:column; gap:3px;
+      }
+      .cal-cell:nth-child(7n+8){ border-left:0; }
+      .cal-cell.dim{ color:var(--ink2); opacity:.45; cursor:default; }
+      .cal-cell.today .dnum{ background:var(--main); color:#fff; }
+      .cal-cell.selday{ background:var(--highlight); box-shadow:inset 0 0 0 2px var(--main); }
+      .cal-cell .dnum{ font-size:12.5px; font-weight:700; width:21px; height:21px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; }
+      .cal-cell .cnt{ font-size:11px; font-weight:700; color:var(--ink2); }
+      .cal-cell .dots{ display:flex; gap:3px; flex-wrap:wrap; }
+      .cal-cell .dots i{ width:8px; height:8px; border-radius:50%; display:block; }
+      .d-gray{ background:#BDBDBD; } .d-amber{ background:var(--amber-strong); } .d-green{ background:var(--accent); }
+      @media (max-width:640px){ .cal-cell{ min-height:52px; } }
+
+      .day-filter{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+      .chip{
+        font:inherit; font-size:13px; font-weight:700; cursor:pointer; min-height:36px;
+        border:1.5px solid var(--line2); background:var(--surface); color:var(--ink);
+        border-radius:999px; padding:5px 14px;
+      }
+      .chip[aria-pressed="true"]{ background:var(--main); border-color:var(--main); color:#fff; }
+      .day-group{ margin-bottom:20px; }
+      .day-group > h3{
+        display:flex; align-items:center; gap:10px; font-size:15.5px; margin:0 0 8px;
+        padding-bottom:6px; border-bottom:2px solid var(--main);
+      }
+      .day-group > h3 .dcount{ font-size:12px; color:var(--ink2); font-weight:500; }
+      .job-row{
+        display:flex; align-items:center; gap:11px; width:100%; text-align:left; font:inherit; cursor:pointer;
+        background:var(--surface); border:1px solid var(--line); border-left:6px solid var(--gray);
+        border-radius:9px; padding:9px 12px; margin-bottom:6px; color:var(--ink);
+      }
+      .job-row.st-tentative{ border-left-color:var(--amber-strong); background:linear-gradient(to right, var(--amber-bg), var(--surface) 55%); }
+      .job-row.st-confirmed{ border-left-color:var(--main); background:linear-gradient(to right, var(--highlight), var(--surface) 55%); }
+      .job-row .jtime{ font-weight:900; font-variant-numeric:tabular-nums; font-size:14px; white-space:nowrap; }
+      .job-row .jmain{ flex:1; min-width:0; }
+      .job-row .jsite{ font-weight:700; font-size:14.5px; }
+      .job-row .jaddr{ font-size:12px; color:var(--ink2); white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; word-break:break-word; }
+      .job-row .jmembers{ font-size:12px; color:var(--ink2); white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
+      .job-row .jsite{ white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
+      @media (max-width:640px){ .job-row{ flex-wrap:wrap; } .job-row .jmain{ flex:1 1 70%; } }
+
+      /* 割り振りパネル */
+      .backdrop{
+        position:fixed; inset:0; background:rgba(20,30,20,.45); z-index:80;
+        display:none; align-items:flex-end; justify-content:center;
+      }
+      .backdrop.open{ display:flex; }
+      .sheet{
+        background:var(--surface); color:var(--ink); width:min(620px,100%); max-height:88vh; overflow-y:auto;
+        border-radius:16px 16px 0 0; padding:18px 18px 22px; box-shadow:var(--shadow);
+      }
+      @media (min-width:760px){ .backdrop{ align-items:center; } .sheet{ border-radius:16px; } }
+      .sheet h3{ margin:0 0 2px; font-size:17px; font-weight:900; }
+      .sheet .s-meta{ font-size:13px; color:var(--ink2); margin-bottom:12px; }
+      .sheet .s-label{ font-size:12.5px; font-weight:700; color:var(--ink2); margin:14px 0 7px; letter-spacing:.03em; }
+      .member-chips{ display:flex; flex-wrap:wrap; gap:7px; }
+      .mchip{
+        font:inherit; font-size:14px; font-weight:700; cursor:pointer; min-height:40px;
+        border:1.5px solid var(--line2); background:var(--surface); color:var(--ink);
+        border-radius:999px; padding:7px 16px;
+      }
+      .mchip[aria-pressed="true"]{ background:var(--main); border-color:var(--main); color:#fff; }
+      .sheet-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+      .reflect{ display:none; margin-top:14px; border:1px solid var(--accent); background:var(--highlight); border-radius:10px; padding:10px 13px; font-size:13px; }
+      .reflect.show{ display:block; }
+      .reflect b{ color:var(--main); }
+      .reflect .r-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+      .reflect .r-tags span{ background:var(--surface); border:1px solid var(--accent); color:var(--main); font-weight:700; font-size:12px; border-radius:999px; padding:2px 10px; }
+
+      /* ===== 4. 出発報告の確認 ===== */
+      .dep-rules{
+        display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; margin-bottom:16px;
+      }
+      .dep-rule{
+        display:flex; gap:11px; align-items:flex-start;
+        border:1.5px solid var(--line2); border-radius:12px; background:var(--surface2); padding:12px 14px;
+      }
+      .dep-rule .r-ico{
+        flex:none; width:34px; height:34px; border-radius:9px;
+        background:var(--main); color:#fff; display:inline-flex; align-items:center; justify-content:center;
+      }
+      .dep-rule.deadline .r-ico{ background:var(--red); }
+      .dep-rule .r-t{ font-weight:900; font-size:14.5px; }
+      .dep-rule .r-d{ font-size:12.5px; color:var(--ink2); margin-top:1px; }
+      .dep-summary{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; font-size:13px; color:var(--ink2); }
+      .pill-departed{ background:var(--highlight); color:var(--main); border:1px solid var(--accent); }
+      .pill-waiting{ background:var(--gray-bg); color:var(--gray); border:1px solid var(--gray-line); }
+      .pill-late{ background:var(--red); color:#fff; border:1px solid var(--red); font-weight:900; }
+      .dep-card{
+        border:1px solid var(--line); border-radius:12px; background:var(--surface);
+        padding:13px 16px 7px; margin-bottom:12px; box-shadow:var(--shadow);
+      }
+      .dep-card.has-late{ border:1.5px solid var(--red-line); }
+      .dep-top{ display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+      .dep-top .d-site{ font-weight:900; font-size:16px; }
+      .dep-top .spacer{ flex:1; }
+      .dep-members{ margin-top:6px; }
+      .dep-member{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        padding:9px 10px; border-top:1px solid var(--line); border-radius:8px;
+      }
+      .dep-member .m-name{ font-weight:700; font-size:14.5px; min-width:64px; }
+      .dep-member .m-time{ font-size:13.5px; font-variant-numeric:tabular-nums; }
+      .dep-member .m-note{ font-size:12px; color:var(--ink2); }
+      .dep-member .spacer{ flex:1; }
+      .dep-member.late{ background:var(--red-bg); }
+      .dep-member.late .m-note{ color:var(--red); font-weight:700; }
+
+      /* ===== 5. 完了報告の確認 ===== */
+      .rep-card{
+        border:1px solid var(--line); border-radius:12px; background:var(--surface);
+        padding:14px 16px; margin-bottom:12px; box-shadow:var(--shadow);
+      }
+      .rep-card.flagged{ border:1.5px solid var(--amber-line); background:linear-gradient(to bottom, var(--amber-bg), var(--surface) 130px); }
+      .rep-card.checked{ opacity:.78; }
+      .rep-top{ display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+      .rep-top .r-site{ font-weight:900; font-size:16px; }
+      .rep-top .spacer{ flex:1; }
+      .alert-mark{
+        display:inline-flex; align-items:center; gap:6px; background:var(--amber-strong); color:#3E2723;
+        font-weight:900; font-size:12px; border-radius:7px; padding:3px 9px;
+      }
+      .alert-mark svg{ flex:none; }
+      .rep-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px 18px; margin-top:10px; font-size:13.5px; }
+      .rep-grid .k{ font-size:11.5px; color:var(--ink2); font-weight:700; }
+      .rep-grid .v{ font-weight:500; }
+      .flag-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+      .flag-tag{ background:var(--amber-bg); border:1px solid var(--amber-line); color:var(--amber); font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; }
+      .cert{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; border-radius:7px; padding:3px 10px; border:1px solid var(--line2); color:var(--ink2); background:var(--surface2); }
+      .cert.has{ border-color:var(--accent); color:var(--main); background:var(--highlight); }
+      .rep-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:13px; padding-top:11px; border-top:1px solid var(--line); }
+      .rep-foot .spacer{ flex:1; }
+      .rep-note{ font-size:13px; color:var(--ink2); }
+
+      /* ===== 6. 売上・メンバー実績 ===== */
+      .stat-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:16px; }
+      .stat{
+        border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:13px 16px;
+      }
+      .stat.hero{ background:var(--main); border-color:var(--main); color:#fff; }
+      .stat .s-k{ font-size:12px; font-weight:700; color:var(--ink2); }
+      .stat.hero .s-k{ color:#C8E6C9; }
+      .stat .s-v{ font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.3; }
+      .stat .s-v small{ font-size:13px; font-weight:700; }
+      .tbl-card{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); margin-bottom:16px; }
+      .tbl-card h3{ margin:0; padding:11px 16px; font-size:14px; background:var(--surface2); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .tbl-card h3 .spacer{ flex:1; }
+      .trow{ display:grid; gap:6px 14px; padding:10px 16px; border-bottom:1px solid var(--line); align-items:center; font-size:14px; }
+      .trow:last-child{ border-bottom:0; }
+      .trow.head{ font-size:11.5px; color:var(--ink2); font-weight:700; padding-top:7px; padding-bottom:7px; background:var(--surface); }
+      .trow.total{ background:var(--highlight); font-weight:900; }
+      .t-sales{ grid-template-columns:1.2fr .6fr 1fr 1fr; }
+      .t-member{ grid-template-columns:1.2fr .7fr .7fr 1.4fr; }
+      .num{ text-align:right; font-variant-numeric:tabular-nums; }
+      .trow span{ white-space:normal; overflow-wrap:anywhere; word-break:break-word; min-width:0; }
+      @media (max-width:640px){
+        .t-sales{ grid-template-columns:1.1fr .5fr 1fr .7fr; }
+        .t-member{ grid-template-columns:1fr .6fr .6fr 1.3fr; }
+      }
+      .sheet-link{
+        display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:13px; font-weight:700; cursor:pointer;
+        background:var(--main); color:#fff; border:0; border-radius:8px; padding:7px 14px; min-height:38px;
+        text-decoration:none;
+      }
+      .example-box{
+        border:1px dashed var(--line2); border-radius:10px; padding:11px 14px; font-size:13.5px;
+        display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--surface2); margin-bottom:16px;
+      }
+      .example-box b{ color:var(--main); }
+      .toast{
+        position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+        background:var(--ink); color:var(--bg); font-size:13.5px; font-weight:700;
+        border-radius:10px; padding:10px 18px; opacity:0; pointer-events:none; transition:.25s; z-index:120;
+        max-width:calc(100vw - 32px); text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+      /* ===== 文字を切らない（全画面共通） =====
+         現場名・住所・商品名などの長い文字は省略（…）で切らず、
+         折り返して全文を表示する。 */
+      .qitem .qsite, .qitem .qmeta,
+      .est-item .e-site, .est-item .e-meta,
+      .dep-top .d-site, .dep-member .m-name, .dep-member .m-note,
+      .dep-rule .r-t, .dep-rule .r-d,
+      .rep-top .r-site, .rep-grid .v, .rep-note,
+      .sheet h3, .sheet .s-meta,
+      .example-box span, .doc-foot .note, .screen .sub,
+      .fd-right, .legend span{
+        white-space:normal; overflow:visible; text-overflow:clip;
+        overflow-wrap:anywhere; word-break:break-word;
+      }
+      .qitem .qsite, .qitem .qmeta{ display:block; }
+      .est-item{ align-items:flex-start; }
+      .est-item .e-main{ overflow-wrap:anywhere; word-break:break-word; }
+      .fd-table textarea{ overflow-wrap:anywhere; word-break:break-word; }
+      .fd-table td{ overflow-wrap:anywhere; }
+      .fd-inline textarea{ flex:1 1 160px; min-width:120px; }
+      .fd-inline input{ min-width:0; }
+      .doc input[type="text"]{ overflow-wrap:anywhere; }
+      @media (max-width:640px){
+        .tab{ white-space:normal; text-align:center; overflow-wrap:anywhere; }
+        .est-item .e-fee{ white-space:normal; text-align:right; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="office-bar">
+        <span class="tag">事務エリア</span>
+        <span class="who">ログイン中：<b>小島</b>（事務・管理者）</span>
+        <div class="flow" aria-hidden="true">
+          <span class="fstep">手配メール受信</span><span class="farr">→</span>
+          <span class="fstep">PDF確認</span><span class="farr">→</span>
+          <span class="fstep">見積もり</span><span class="farr">→</span>
+          <span class="fstep">手配確定</span><span class="farr">→</span>
+          <span class="fstep">完了報告</span><span class="farr">→</span>
+          <span class="fstep">売上・実績</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="事務側の画面">
+        <button class="tab" role="tab" aria-selected="true" data-screen="pdf"><span class="num">1</span>PDF確認<span class="badge" id="pdfBadge">3件</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="estimate"><span class="num">2</span>見積もり</button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="calendar"><span class="num">3</span>手配・未確定カレンダー</button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="depart"><span class="num">4</span>出発報告の確認<span class="badge" id="depBadge">遅刻かも2名</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="report"><span class="num">5</span>完了報告の確認<span class="badge" id="repBadge">2件</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="sales"><span class="num">6</span>売上・メンバー実績</button>
+      </nav>
+
+      <!-- ===== 1. PDF確認 ===== -->
+      <section class="screen active" id="screen-pdf">
+        <h2>PDF確認</h2>
+        <p class="sub">会社メールに届いた手配PDFの読み取り結果です。作業依頼書そのものの形で表示しています。違うところはそのまま直せます。PDFに無い項目は空欄のままです。</p>
+        <div class="pdf-layout">
+          <div class="queue">
+            <h3>読み取り済み・未確認 <span id="queueCount">3件</span></h3>
+            <div id="queueList"></div>
+          </div>
+          <div>
+            <div class="doc form-doc" id="pdfDoc">
+              <div class="fd-statusbar">
+                <span class="pill pill-unconfirmed" id="pdfStatus">未確認</span>
+                <span class="caseid">案件ID：<span id="pdfCaseId">Y-1205-014</span></span>
+                <span class="caseid" id="pdfReceived">受信：12/4 8:12</span>
+                <span class="spacer"></span>
+                <span class="caseid">読み取り結果（その場で直せます）</span>
+              </div>
+              <div class="fd-paper">
+                <div class="fd-head">
+                  <div class="fd-left">
+                    <input type="text" id="f-dept" aria-label="現場管轄部署" />
+                    <div class="fd-onchu">御中</div>
+                  </div>
+                  <div class="fd-title">作業依頼書</div>
+                  <div class="fd-right">
+                    <div class="fd-reqdate">依頼日　<input type="text" id="f-reqdate" aria-label="依頼日" /></div>
+                    <div>タカラスタンダード株式会社<br />東京支社業務推進センター<br />第一工務部 東京工務二課<br />TEL：03-5908-1233</div>
+                  </div>
+                </div>
+                <div class="fd-date">【　<input type="text" id="f-month" aria-label="月" /> 月　<input type="text" id="f-day" aria-label="日" /> 日　（<input type="text" id="f-dow" class="dow" aria-label="曜日" />）　】</div>
+                <table class="fd-table">
+                  <colgroup><col style="width:13%" /><col style="width:21%" /><col style="width:11%" /><col style="width:19%" /><col style="width:11%" /><col style="width:25%" /></colgroup>
+                  <tr><th>搬入時間</th><td colspan="2"><input type="text" id="f-arrival" /></td><th>現場No.</th><td colspan="2"><input type="text" id="f-siteno" /></td></tr>
+                  <tr><th>代理店</th><td colspan="2"><textarea id="f-agency" rows="1"></textarea></td><th>販売店</th><td colspan="2"><textarea id="f-dealer" rows="1"></textarea></td></tr>
+                  <tr><th>現場名</th><td><textarea id="f-site" rows="1"></textarea></td><th>号棟</th><td><input type="text" id="f-goto" /></td><th>現場</th><td><textarea id="f-type" rows="1"></textarea></td></tr>
+                  <tr><th>住所</th><td colspan="3"><textarea id="f-address" rows="1"></textarea></td><th>階数</th><td><input type="text" id="f-floor" /></td></tr>
+                  <tr><th>現場連絡先</th><td colspan="5"><div class="fd-inline"><span class="fd-lab">エンジニア：</span><textarea id="f-eng" rows="1"></textarea><span class="fd-lab">担当：</span><textarea id="f-tantou" rows="1"></textarea></div></td></tr>
+                  <tr><th>商品情報</th><td colspan="5"><div class="fd-inline"><span class="fd-lab">品名</span><textarea id="f-product" rows="1"></textarea><span class="fd-lab">セット数</span><input type="text" id="f-sets" class="narrow" /><span class="fd-lab">才数</span><input type="text" id="f-saisu" class="narrow" /></div></td></tr>
+                  <tr><th>揚重方法</th><td colspan="2"><textarea id="f-carry" rows="1"></textarea></td><th>天板種類</th><td colspan="2"><textarea id="f-tenban" rows="1"></textarea></td></tr>
+                  <tr><th>エンジニア状況</th><td colspan="5"><div class="fd-inline"><span class="fd-lab">施工</span><input type="text" id="f-sekou" class="narrow" /><span class="fd-lab">当日人数</span><input type="text" id="f-engcount" class="narrow" /><span class="fd-lab">間配り表送付</span><textarea id="f-machigumi" rows="1"></textarea></div></td></tr>
+                  <tr><th>当日持参品</th><td colspan="5"><textarea id="f-items" rows="1"></textarea></td></tr>
+                  <tr><th>当日注意事項</th><td colspan="5"><textarea id="f-daynote" rows="1"></textarea></td></tr>
+                  <tr><th>利用理由①</th><td colspan="5"><textarea id="f-reason1" rows="1"></textarea></td></tr>
+                  <tr><th>利用理由②</th><td colspan="5"><textarea id="f-reason2" rows="1"></textarea></td></tr>
+                  <tr><th>その他</th><td colspan="5"><textarea id="f-other" rows="1"></textarea></td></tr>
+                </table>
+                <table class="fd-table">
+                  <colgroup><col style="width:13%" /><col style="width:11%" /><col style="width:22%" /><col style="width:11%" /><col style="width:43%" /></colgroup>
+                  <tr><th>依頼内容</th><th>人数</th><td><input type="text" id="f-reqninzu" /></td><th>時間</th><td><input type="text" id="f-reqjikan" /></td></tr>
+                </table>
+
+              </div>
+              <div class="doc-foot">
+                <span class="note">原本PDF・手配メールはDriveに保管（同じ案件IDでひも付け）</span>
+                <span class="spacer"></span>
+                <button class="btn ghost btn-sm" id="pdfDriveBtn" type="button">原本PDFを開く</button>
+                <button class="btn" id="pdfConfirmBtn" type="button">確認済みにする</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 2. 見積もり ===== -->
+      <section class="screen" id="screen-estimate">
+        <h2>見積もり</h2>
+        <p class="sub">現場ごとに見積書を開いて、作業費（請求予定金額）を入れます。入れた金額は、そのまま見積書PDFに反映されます。</p>
+        <div class="est-layout">
+          <div class="est-list" id="estList"></div>
+          <div>
+            <div class="fee-panel">
+              <label for="feeInput">作業費（請求予定金額）</label>
+              <span class="fee-input"><input type="text" inputmode="numeric" id="feeInput" placeholder="0" /><span class="yen">円</span></span>
+              <span class="fp-note">入力すると右の見積書に反映されます</span>
+            </div>
+            <div class="doc">
+              <div class="doc-head">
+                <span class="doc-title">見積書</span>
+                <span class="pill pill-tentative" id="estStatus">金額 未入力</span>
+                <span class="spacer"></span>
+                <span class="caseid">案件ID：<span id="estCaseId">Y-1205-014</span></span>
+              </div>
+              <table>
+                <tr><th>日付</th><td><input type="text" id="e-date" readonly tabindex="-1" /></td></tr>
+                <tr><th>時間</th><td><input type="text" id="e-time" readonly tabindex="-1" /></td></tr>
+                <tr><th>現場名</th><td><textarea id="e-site" class="wrap1" rows="1" readonly tabindex="-1"></textarea></td></tr>
+                <tr><th>住所</th><td><textarea id="e-address" class="wrap1" rows="1" readonly tabindex="-1"></textarea></td></tr>
+                <tr><th>セット数・台数</th><td><textarea id="e-sets" class="wrap1" rows="1" readonly tabindex="-1"></textarea></td></tr>
+                <tr><th>依頼内容</th><td><textarea id="e-req" class="wrap1" rows="1" readonly tabindex="-1"></textarea></td></tr>
+                <tr class="fee-reflect"><th>作業費</th><td class="money-cell money big" id="e-fee">―</td></tr>
+              </table>
+              <div class="doc-foot">
+                <span class="note">宛先：タカラスタンダード 担当者様</span>
+                <span class="spacer"></span>
+                <button class="btn ghost btn-sm" id="estPdfBtn" type="button">見積書PDFを開く</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 3. 手配・未確定カレンダー ===== -->
+      <section class="screen" id="screen-calendar">
+        <h2>手配・未確定カレンダー</h2>
+        <p class="sub">依頼は来ているけれど、まだ作業員には見せていない現場も含みます。カレンダーの日付を押すと、その日の現場だけが下に一覧で出ます。現場を開くと、行ってもらうメンバーを選べます。</p>
+        <div class="legend">
+          <span><i class="dot" style="background:#BDBDBD"></i>未確定（メンバー未定）</span>
+          <span><i class="dot" style="background:#F9A825"></i>仮割り振り（事務側だけ表示）</span>
+          <span><i class="dot" style="background:#43A047"></i>確定（LINE側に反映）</span>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head">
+            <button type="button" id="calPrev">‹ 前月</button>
+            <span class="ym">2026年12月</span>
+            <button type="button" id="calNext">翌月 ›</button>
+            <span style="flex:1"></span>
+            <span class="caseid">全42件</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="day-filter" id="statusFilter">
+          <button class="chip" type="button" data-f="all" aria-pressed="true">すべて</button>
+          <button class="chip" type="button" data-f="unconfirmed" aria-pressed="false">未確定</button>
+          <button class="chip" type="button" data-f="tentative" aria-pressed="false">仮割り振り</button>
+          <button class="chip" type="button" data-f="confirmed" aria-pressed="false">確定</button>
+        </div>
+        <div id="dayLists"></div>
+      </section>
+
+      <!-- ===== 4. 出発報告の確認 ===== -->
+      <section class="screen" id="screen-depart">
+        <h2>出発報告の確認</h2>
+        <p class="sub">12月5日（土）の手配でメンバーに入っている人全員の、出発報告の状況です。メンバーが社内ポータルで「出発しました」を押すと、ここに時刻が入ります。（現在時刻 8:45 時点）</p>
+        <div class="dep-rules">
+          <div class="dep-rule">
+            <span class="r-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+            <div>
+              <div class="r-t">開始1時間前：未報告の人へ自動アラート</div>
+              <div class="r-d">現場の開始1時間前になっても出発報告がないメンバーには、自動でアラートが届きます。</div>
+            </div>
+          </div>
+          <div class="dep-rule deadline">
+            <span class="r-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div>
+              <div class="r-t">開始30分前が出発報告の期限</div>
+              <div class="r-d">期限を過ぎても未報告のメンバーは、赤く「遅刻かも」と表示されます。</div>
+            </div>
+          </div>
+        </div>
+        <div class="dep-summary" id="depSummary"></div>
+        <div id="depList"></div>
+      </section>
+
+      <!-- ===== 5. 完了報告の確認 ===== -->
+      <section class="screen" id="screen-report">
+        <h2>完了報告の確認</h2>
+        <p class="sub">作業員がLINEから出した報告です。遅刻・破損・残業がある報告は黄色で目立たせています。</p>
+        <div class="day-filter" id="repFilter">
+          <button class="chip" type="button" data-f="all" aria-pressed="true">すべて</button>
+          <button class="chip" type="button" data-f="flagged" aria-pressed="false">要確認あり</button>
+          <button class="chip" type="button" data-f="unchecked" aria-pressed="false">未確認</button>
+          <button class="chip" type="button" data-f="checked" aria-pressed="false">確認済み</button>
+        </div>
+        <div id="repList"></div>
+      </section>
+
+      <!-- ===== 6. 売上・メンバー実績 ===== -->
+      <section class="screen" id="screen-sales">
+        <h2>売上・メンバー実績</h2>
+        <p class="sub">事務が確認済みにした完了報告から集計しています。台帳はスプレッドシートです。</p>
+        <div class="stat-row">
+          <div class="stat"><div class="s-k">12月の件数</div><div class="s-v">23<small> 件</small></div></div>
+          <div class="stat hero"><div class="s-k">12月の会社合計金額</div><div class="s-v">¥806,000</div></div>
+        </div>
+        <div class="example-box">
+          <span>数え方：</span><span>3人で行った現場 → 会社の売上は <b>1件</b> ／ メンバーの稼働実績は <b>3人分</b></span>
+        </div>
+        <div class="tbl-card">
+          <h3>日ごとの売上
+            <span class="spacer"></span>
+            <button class="sheet-link" type="button" data-sheet="売上台帳">スプレッドシートを開く</button>
+          </h3>
+          <div class="trow head t-sales"><span>日付</span><span class="num">件数</span><span class="num">金額</span><span class="c4">稼働メンバー数</span></div>
+          <div class="trow t-sales"><span>12/1（火）</span><span class="num">5件</span><span class="num">¥178,000</span><span class="num c4">11人</span></div>
+          <div class="trow t-sales"><span>12/2（水）</span><span class="num">6件</span><span class="num">¥205,000</span><span class="num c4">13人</span></div>
+          <div class="trow t-sales"><span>12/3（木）</span><span class="num">6件</span><span class="num">¥211,000</span><span class="num c4">12人</span></div>
+          <div class="trow t-sales"><span>12/4（金）</span><span class="num">6件</span><span class="num">¥212,000</span><span class="num c4">14人</span></div>
+          <div class="trow total t-sales"><span>12月 合計</span><span class="num">23件</span><span class="num">¥806,000</span><span class="num c4">50人</span></div>
+        </div>
+        <div class="tbl-card">
+          <h3>メンバーごとの稼働実績（12月）
+            <span class="spacer"></span>
+            <button class="sheet-link" type="button" data-sheet="メンバー実績">スプレッドシートを開く</button>
+          </h3>
+          <div class="trow head t-member"><span>メンバー</span><span class="num">稼働件数</span><span class="num">稼働日数</span><span class="c4">直近の現場</span></div>
+          <div class="trow t-member"><span>小島</span><span class="num">4件</span><span class="num">4日</span><span class="c4">12/4 グリーンヒルズ府中 305号室</span></div>
+          <div class="trow t-member"><span>田中</span><span class="num">5件</span><span class="num">4日</span><span class="c4">12/4 グリーンヒルズ府中 305号室</span></div>
+          <div class="trow t-member"><span>佐藤</span><span class="num">4件</span><span class="num">4日</span><span class="c4">12/4 青葉台・K様邸</span></div>
+          <div class="trow t-member"><span>鈴木</span><span class="num">3件</span><span class="num">3日</span><span class="c4">12/4 立川・M様邸</span></div>
+          <div class="trow t-member"><span>高橋</span><span class="num">4件</span><span class="num">3日</span><span class="c4">12/3 国分寺・T様邸</span></div>
+          <div class="trow t-member"><span>山田</span><span class="num">3件</span><span class="num">3日</span><span class="c4">12/3 八王子・A様邸</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 割り振りパネル -->
+    <div class="backdrop" id="assignBackdrop" role="dialog" aria-modal="true" aria-labelledby="assignTitle">
+      <div class="sheet">
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="flex:1;min-width:0;">
+            <h3 id="assignTitle">現場名</h3>
+            <div class="s-meta" id="assignMeta"></div>
+          </div>
+          <span class="pill pill-unconfirmed" id="assignStatus">未確定</span>
+        </div>
+        <div class="s-label">行ってもらうメンバー（複数選択）</div>
+        <div class="member-chips" id="memberChips"></div>
+        <div class="reflect" id="reflectBox">
+          <b>確定済み：LINE側に反映されます</b>
+          <div class="r-tags"><span>今日の現場</span><span>カレンダー</span><span>現場完了報告</span></div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn gray" type="button" id="assignClose">閉じる</button>
+          <span style="flex:1"></span>
+          <button class="btn ghost" type="button" id="assignTentative">仮割り振りにする</button>
+          <button class="btn" type="button" id="assignConfirm">手配を確定する</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      /* ---------- 共通 ---------- */
+      var toastTimer = null;
+      function toast(msg){
+        var t = document.getElementById('toast');
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+      }
+      function yen(n){ return '¥' + n.toLocaleString('ja-JP'); }
+      /* 長い文字を省略せず折り返して全部見せるため、テキストエリアは中身に合わせて高さを伸ばす */
+      function growTextarea(el){
+        if (!el || el.tagName !== 'TEXTAREA') return;
+        if (el.offsetParent === null && el.closest('.screen') && !el.closest('.screen').classList.contains('active')) { el.style.height = ''; return; }
+        el.style.height = 'auto';
+        if (el.scrollHeight > 0) el.style.height = el.scrollHeight + 'px';
+      }
+      function growAllTextareas(){
+        document.querySelectorAll('textarea').forEach(growTextarea);
+      }
+      document.addEventListener('input', function(e){ growTextarea(e.target); });
+      var growTimer = null;
+      window.addEventListener('resize', function(){
+        clearTimeout(growTimer);
+        growTimer = setTimeout(growAllTextareas, 150);
+      });
+      var MEMBERS = ['小島','田中','佐藤','鈴木','高橋','山田'];
+
+      /* ---------- タブ切り替え ---------- */
+      var tabs = document.querySelectorAll('.tab');
+      tabs.forEach(function(tab){
+        tab.addEventListener('click', function(){
+          tabs.forEach(function(t){ t.setAttribute('aria-selected','false'); });
+          tab.setAttribute('aria-selected','true');
+          document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+          document.getElementById('screen-' + tab.dataset.screen).classList.add('active');
+          growAllTextareas();
+          window.scrollTo({ top: 0 });
+        });
+      });
+
+      /* ---------- 1. PDF確認 ---------- */
+      var pdfJobs = [
+        { id:'Y-1205-014', received:'12/4 8:12', confirmed:false, queueMeta:'12月5日（土）9:00',
+          dept:'埼玉特販（現場管轄部署）', reqdate:'2026/11/24', month:'12', day:'5', dow:'土',
+          arrival:'9:00', siteno:'C7562302',
+          agency:'（株）ジューテック さいたま特販（FJ埼玉）', dealer:'（株）富士住建',
+          site:'高崎喜代美', goto:'', type:'新築（戸建・注文）',
+          address:'東京都足立区西新井本町1丁目21-14', floor:'1階',
+          eng:'（有）システムファクトリー 岸', tantou:'タカラ・生澤',
+          product:'フラットグランディア', sets:'1', saisu:'161才',
+          carry:'手搬入', tenban:'フラットフィオレ（W1045）',
+          sekou:'有', engcount:'1人', machigumi:'☑送付希望',
+          items:'☑ヘルメット　☑安全靴　☑カッター　☑手袋　☑マジック　□その他',
+          daynote:'※ヘルメット着用厳守※',
+          reason1:'フィオレ搬入、取り付け補助', reason2:'', other:'',
+          reqninzu:'2人', reqjikan:'半日（午前）' },
+        { id:'Y-1205-015', received:'12/4 8:26', confirmed:false, queueMeta:'12月5日（土）13:00',
+          dept:'埼玉特販（現場管轄部署）', reqdate:'2026/11/26', month:'12', day:'5', dow:'土',
+          arrival:'13:00', siteno:'',
+          agency:'タカラスタンダード（株）横浜支店', dealer:'',
+          site:'青葉台・K様邸', goto:'', type:'新築（戸建・注文）',
+          address:'東京都町田市青葉台3-7-21', floor:'1階',
+          eng:'森田', tantou:'タカラ・森田',
+          product:'ユニットバス「グランスパ」1620', sets:'1', saisu:'',
+          carry:'手搬入', tenban:'',
+          sekou:'有', engcount:'3人', machigumi:'☑送付希望',
+          items:'☑ヘルメット　☑安全靴　☑カッター　☑手袋　☑マジック　□その他',
+          daynote:'搬入経路は勝手口側から。前面道路が狭いため2t車まで。',
+          reason1:'', reason2:'', other:'下見済み。',
+          reqninzu:'3人', reqjikan:'半日（午後）' },
+        { id:'Y-1206-021', received:'12/4 9:03', confirmed:false, queueMeta:'12月6日（日）8:30',
+          dept:'埼玉特販（現場管轄部署）', reqdate:'2026/11/27', month:'12', day:'6', dow:'日',
+          arrival:'8:30', siteno:'C7562418',
+          agency:'タカラスタンダード（株）立川営業所', dealer:'立川住設',
+          site:'立川・M様邸', goto:'', type:'リフォーム',
+          address:'東京都立川市錦町1-5-12', floor:'2階',
+          eng:'川口', tantou:'タカラ・川口',
+          product:'キッチン「レミュー」W2400 ／ カップボード', sets:'2', saisu:'148才',
+          carry:'階段搬入', tenban:'フラットフィオレ（W900）',
+          sekou:'有', engcount:'2人', machigumi:'☑送付希望',
+          items:'☑ヘルメット　☑安全靴　☑カッター　☑手袋　☑マジック　□その他',
+          daynote:'',
+          reason1:'リフォーム2期工事のため', reason2:'', other:'1回目の残り分。',
+          reqninzu:'2人', reqjikan:'半日（午前）' }
+      ];
+      var pdfSel = 0;
+      var pdfFields = { dept:'f-dept', reqdate:'f-reqdate', month:'f-month', day:'f-day', dow:'f-dow',
+        arrival:'f-arrival', siteno:'f-siteno', agency:'f-agency', dealer:'f-dealer',
+        site:'f-site', goto:'f-goto', type:'f-type', address:'f-address', floor:'f-floor',
+        eng:'f-eng', tantou:'f-tantou', product:'f-product', sets:'f-sets', saisu:'f-saisu',
+        carry:'f-carry', tenban:'f-tenban', sekou:'f-sekou', engcount:'f-engcount', machigumi:'f-machigumi',
+        items:'f-items', daynote:'f-daynote', reason1:'f-reason1', reason2:'f-reason2', other:'f-other',
+        reqninzu:'f-reqninzu', reqjikan:'f-reqjikan' };
+
+      function renderQueue(){
+        var list = document.getElementById('queueList');
+        list.innerHTML = '';
+        pdfJobs.forEach(function(j, i){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'qitem' + (i === pdfSel ? ' sel' : '');
+          b.innerHTML = '<span class="q1"><span class="caseid">' + j.id + '</span>' +
+            (j.confirmed ? '<span class="pill pill-done">確認済み</span>' : '<span class="pill pill-unconfirmed">未確認</span>') + '</span>' +
+            '<span class="qsite">' + j.site + '</span><br>' +
+            '<span class="qmeta">' + j.queueMeta + '</span>';
+          b.addEventListener('click', function(){ pdfSel = i; renderQueue(); renderPdfDoc(); });
+          list.appendChild(b);
+        });
+        var left = pdfJobs.filter(function(j){ return !j.confirmed; }).length;
+        document.getElementById('queueCount').textContent = left + '件';
+        var badge = document.getElementById('pdfBadge');
+        badge.textContent = left + '件'; badge.style.display = left ? '' : 'none';
+      }
+      function renderPdfDoc(){
+        var j = pdfJobs[pdfSel];
+        Object.keys(pdfFields).forEach(function(k){ document.getElementById(pdfFields[k]).value = j[k] || ''; });
+        document.getElementById('pdfCaseId').textContent = j.id;
+        document.getElementById('pdfReceived').textContent = '受信：' + j.received;
+        var st = document.getElementById('pdfStatus');
+        st.textContent = j.confirmed ? '確認済み' : '未確認';
+        st.className = 'pill ' + (j.confirmed ? 'pill-done' : 'pill-unconfirmed');
+        var btn = document.getElementById('pdfConfirmBtn');
+        btn.textContent = j.confirmed ? '確認済み' : '確認済みにする';
+        btn.disabled = j.confirmed;
+        growAllTextareas();
+      }
+      Object.keys(pdfFields).forEach(function(k){
+        document.getElementById(pdfFields[k]).addEventListener('input', function(e){
+          pdfJobs[pdfSel][k] = e.target.value;
+          if (k === 'site' || k === 'arrival') renderQueue();
+        });
+      });
+      document.getElementById('pdfConfirmBtn').addEventListener('click', function(){
+        pdfJobs[pdfSel].confirmed = true;
+        renderQueue(); renderPdfDoc();
+        toast('「' + pdfJobs[pdfSel].site + '」を確認済みにしました。手配カレンダーに未確定で出ます。');
+      });
+      document.getElementById('pdfDriveBtn').addEventListener('click', function(){
+        toast('見本のため、原本PDF（Drive保管）は開けません。');
+      });
+      renderQueue(); renderPdfDoc();
+
+      /* ---------- 2. 見積もり ---------- */
+      var estJobs = [
+        { id:'Y-1205-014', date:'2026年12月5日（土）', time:'9:00 〜 12:00', site:'グリーンヒルズ府中 305号室',
+          address:'東京都府中市緑町2-14-8', sets:'キッチン 1セット', req:'2名・3時間', fee: 38000 },
+        { id:'Y-1205-015', date:'2026年12月5日（土）', time:'13:00 〜 16:00', site:'青葉台・K様邸（新築）',
+          address:'東京都町田市青葉台3-7-21', sets:'ユニットバス 1台', req:'3名・3時間', fee: null },
+        { id:'Y-1206-021', date:'2026年12月6日（日）', time:'8:30 〜 11:30', site:'立川・M様邸（リフォーム）',
+          address:'東京都立川市錦町1-5-12', sets:'キッチン 1セット ／ カップボード 1台', req:'2名・3時間', fee: null },
+        { id:'Y-1207-030', date:'2026年12月7日（月）', time:'9:00 〜 12:00', site:'国分寺・T様邸（新築）',
+          address:'東京都国分寺市本町4-2-9', sets:'キッチン 1セット', req:'2名・3時間', fee: 36000 }
+      ];
+      var estSel = 0;
+      function renderEstList(){
+        var list = document.getElementById('estList');
+        list.innerHTML = '';
+        estJobs.forEach(function(j, i){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'est-item' + (i === estSel ? ' sel' : '');
+          b.innerHTML = '<span class="e-main"><span class="caseid">' + j.id + '</span><br>' +
+            '<span class="e-site">' + j.site + '</span><br>' +
+            '<span class="e-meta">' + j.date + '　' + j.time + '</span></span>' +
+            (j.fee ? '<span class="e-fee">' + yen(j.fee) + '</span>' : '<span class="e-fee none">金額 未入力</span>');
+          b.addEventListener('click', function(){ estSel = i; renderEstList(); renderEstDoc(); });
+          list.appendChild(b);
+        });
+      }
+      function renderEstDoc(){
+        var j = estJobs[estSel];
+        document.getElementById('estCaseId').textContent = j.id;
+        document.getElementById('e-date').value = j.date;
+        document.getElementById('e-time').value = j.time;
+        document.getElementById('e-site').value = j.site;
+        document.getElementById('e-address').value = j.address;
+        document.getElementById('e-sets').value = j.sets;
+        document.getElementById('e-req').value = j.req;
+        var input = document.getElementById('feeInput');
+        input.value = j.fee ? String(j.fee) : '';
+        updateEstMoney();
+        growAllTextareas();
+      }
+      function updateEstMoney(){
+        var j = estJobs[estSel];
+        var feeEl = document.getElementById('e-fee'), st = document.getElementById('estStatus');
+        if (j.fee){
+          feeEl.textContent = yen(j.fee);
+          st.textContent = '金額 入力済み'; st.className = 'pill pill-confirmed';
+        } else {
+          feeEl.textContent = '―';
+          st.textContent = '金額 未入力'; st.className = 'pill pill-tentative';
+        }
+      }
+      document.getElementById('feeInput').addEventListener('input', function(e){
+        var v = e.target.value.replace(/[^0-9]/g, '');
+        estJobs[estSel].fee = v ? parseInt(v, 10) : null;
+        updateEstMoney(); renderEstList();
+      });
+      document.getElementById('estPdfBtn').addEventListener('click', function(){
+        toast('見本のため、見積書PDFは開けません。');
+      });
+      renderEstList(); renderEstDoc();
+
+      /* ---------- 3. 手配・未確定カレンダー ---------- */
+      var calJobs = [
+        { id:'Y-1204-001', day:4, time:'8:30', site:'グリーンヒルズ府中 305号室', address:'東京都府中市緑町2-14-8', status:'confirmed', members:['小島','田中','佐藤'] },
+        { id:'Y-1204-002', day:4, time:'13:00', site:'青葉台・K様邸', address:'東京都町田市青葉台3-7-21', status:'confirmed', members:['佐藤','鈴木'] },
+        { id:'Y-1205-011', day:5, time:'8:00', site:'八王子・A様邸', address:'東京都八王子市明神町2-3-5', status:'confirmed', members:['田中','高橋'] },
+        { id:'Y-1205-012', day:5, time:'8:30', site:'サンライズ調布 102号室', address:'東京都調布市布田1-8-3', status:'tentative', members:['小島','鈴木'] },
+        { id:'Y-1205-013', day:5, time:'9:00', site:'立川・M様邸', address:'東京都立川市錦町1-5-12', status:'tentative', members:['佐藤'] },
+        { id:'Y-1205-014', day:5, time:'9:00', site:'グリーンヒルズ府中 305号室', address:'東京都府中市緑町2-14-8', status:'unconfirmed', members:[] },
+        { id:'Y-1205-015', day:5, time:'9:30', site:'青葉台・K様邸（新築）', address:'東京都町田市青葉台3-7-21', status:'unconfirmed', members:[] },
+        { id:'Y-1205-016', day:5, time:'10:00', site:'国分寺・T様邸', address:'東京都国分寺市本町4-2-9', status:'unconfirmed', members:[] },
+        { id:'Y-1205-017', day:5, time:'10:30', site:'パークハイツ吉祥寺 502号室', address:'東京都武蔵野市吉祥寺本町2-11-6', status:'tentative', members:['高橋','山田'] },
+        { id:'Y-1205-018', day:5, time:'11:00', site:'町田・H様邸', address:'東京都町田市原町田5-9-14', status:'unconfirmed', members:[] },
+        { id:'Y-1205-019', day:5, time:'13:00', site:'日野・N様邸', address:'東京都日野市日野本町3-6-2', status:'unconfirmed', members:[] },
+        { id:'Y-1205-020', day:5, time:'13:30', site:'小平・W様邸', address:'東京都小平市小川町1-4-18', status:'confirmed', members:['小島','田中','山田'] },
+        { id:'Y-1205-022', day:5, time:'14:00', site:'三鷹・O様邸', address:'東京都三鷹市下連雀4-7-11', status:'unconfirmed', members:[] },
+        { id:'Y-1206-021', day:6, time:'8:30', site:'立川・M様邸（リフォーム）', address:'東京都立川市錦町1-5-12', status:'unconfirmed', members:[] },
+        { id:'Y-1206-023', day:6, time:'9:00', site:'昭島・F様邸', address:'東京都昭島市昭和町2-8-4', status:'tentative', members:['鈴木','高橋'] },
+        { id:'Y-1206-024', day:6, time:'13:00', site:'福生・G様邸', address:'東京都福生市福生867-2', status:'unconfirmed', members:[] },
+        { id:'Y-1207-030', day:7, time:'9:00', site:'国分寺・T様邸（新築）', address:'東京都国分寺市本町4-2-9', status:'tentative', members:['小島'] },
+        { id:'Y-1207-031', day:7, time:'10:00', site:'西東京・P様邸', address:'東京都西東京市田無町3-5-7', status:'unconfirmed', members:[] }
+      ];
+      var STATUS = {
+        unconfirmed: { label:'未確定', pill:'pill-unconfirmed' },
+        tentative:   { label:'仮割り振り', pill:'pill-tentative' },
+        confirmed:   { label:'確定', pill:'pill-confirmed' }
+      };
+      var DOW = ['日','月','火','水','木','金','土'];
+      var calSelDay = null, calFilter = 'all';
+
+      function renderCalendar(){
+        var grid = document.getElementById('calGrid');
+        grid.innerHTML = '';
+        DOW.forEach(function(d, i){
+          var el = document.createElement('div');
+          el.className = 'dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '');
+          el.textContent = d; grid.appendChild(el);
+        });
+        /* 2026年12月：1日=火曜。日曜始まりで前月は11/29(日)・11/30(月) */
+        var cells = [ {d:29,dim:true}, {d:30,dim:true} ];
+        for (var d = 1; d <= 31; d++) cells.push({ d:d, dim:false });
+        cells.push({ d:1, dim:true }, { d:2, dim:true });
+        cells.forEach(function(c){
+          var el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'cal-cell' + (c.dim ? ' dim' : '') + (!c.dim && c.d === 4 ? ' today' : '') + (!c.dim && c.d === calSelDay ? ' selday' : '');
+          var inner = '<span class="dnum">' + c.d + '</span>';
+          if (!c.dim){
+            var dayJobs = calJobs.filter(function(j){ return j.day === c.d; });
+            if (dayJobs.length){
+              inner += '<span class="cnt">' + dayJobs.length + '件</span><span class="dots">';
+              dayJobs.slice(0, 6).forEach(function(j){
+                inner += '<i class="' + (j.status === 'confirmed' ? 'd-green' : j.status === 'tentative' ? 'd-amber' : 'd-gray') + '"></i>';
+              });
+              inner += '</span>';
+            }
+          }
+          el.innerHTML = inner;
+          if (!c.dim){
+            el.addEventListener('click', function(){
+              calSelDay = c.d; renderCalendar(); renderDayLists();
+              var g = document.getElementById('daygroup-' + c.d);
+              if (g) g.scrollIntoView({ behavior:'smooth', block:'start' });
+            });
+          } else { el.disabled = true; }
+          grid.appendChild(el);
+        });
+      }
+      function renderDayLists(){
+        var box = document.getElementById('dayLists');
+        box.innerHTML = '';
+        if (calSelDay === null){
+          box.innerHTML = '<p class="sub">上のカレンダーで日付を押すと、その日の現場一覧がここに表示されます。</p>';
+          return;
+        }
+        var day = calSelDay;
+        var jobs = calJobs.filter(function(j){ return j.day === day; })
+          .filter(function(j){ return calFilter === 'all' || j.status === calFilter; })
+          .sort(function(a,b){ return a.time < b.time ? -1 : 1; });
+        var dow = DOW[(day + 1) % 7]; /* 12/1=火 → (day+1)%7 */
+        var g = document.createElement('div');
+        g.className = 'day-group'; g.id = 'daygroup-' + day;
+        g.innerHTML = '<h3>12月' + day + '日（' + dow + '）<span class="dcount">' + jobs.length + '件</span></h3>';
+        jobs.forEach(function(j){
+          var row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'job-row st-' + j.status;
+          row.innerHTML = '<span class="jtime">' + j.time + '</span>' +
+            '<span class="jmain"><span class="jsite">' + j.site + '</span><br>' +
+            '<span class="jaddr">' + j.address + '</span></span>' +
+            '<span class="jmembers">' + (j.members.length ? j.members.join('・') : 'メンバー未定') + '</span>' +
+            '<span class="pill ' + STATUS[j.status].pill + '">' + STATUS[j.status].label + '</span>';
+          row.addEventListener('click', function(){ openAssign(j); });
+          g.appendChild(row);
+        });
+        box.appendChild(g);
+        if (!jobs.length){
+          var p = document.createElement('p');
+          p.className = 'sub'; p.textContent = 'この絞り込みに合う現場はありません。';
+          box.appendChild(p);
+        }
+      }
+      document.querySelectorAll('#statusFilter .chip').forEach(function(chip){
+        chip.addEventListener('click', function(){
+          document.querySelectorAll('#statusFilter .chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+          chip.setAttribute('aria-pressed','true');
+          calFilter = chip.dataset.f; renderDayLists();
+        });
+      });
+      document.getElementById('calPrev').addEventListener('click', function(){ toast('見本は2026年12月のみ表示しています。'); });
+      document.getElementById('calNext').addEventListener('click', function(){ toast('見本は2026年12月のみ表示しています。'); });
+
+      /* 割り振りパネル */
+      var assignJob = null;
+      function openAssign(j){
+        assignJob = j;
+        document.getElementById('assignTitle').textContent = j.site;
+        document.getElementById('assignMeta').textContent =
+          '12月' + j.day + '日　' + j.time + '〜　／　' + j.address + '　／　案件ID：' + j.id;
+        renderAssignStatus();
+        var chips = document.getElementById('memberChips');
+        chips.innerHTML = '';
+        MEMBERS.forEach(function(m){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'mchip';
+          b.textContent = m;
+          b.setAttribute('aria-pressed', j.members.indexOf(m) >= 0 ? 'true' : 'false');
+          b.addEventListener('click', function(){
+            var on = b.getAttribute('aria-pressed') === 'true';
+            b.setAttribute('aria-pressed', on ? 'false' : 'true');
+            if (on) { j.members = j.members.filter(function(x){ return x !== m; }); }
+            else { j.members.push(m); }
+          });
+          chips.appendChild(b);
+        });
+        document.getElementById('assignBackdrop').classList.add('open');
+      }
+      function renderAssignStatus(){
+        var st = document.getElementById('assignStatus');
+        st.textContent = STATUS[assignJob.status].label;
+        st.className = 'pill ' + STATUS[assignJob.status].pill;
+        document.getElementById('reflectBox').classList.toggle('show', assignJob.status === 'confirmed');
+      }
+      function closeAssign(){
+        document.getElementById('assignBackdrop').classList.remove('open');
+        renderCalendar(); renderDayLists();
+      }
+      document.getElementById('assignClose').addEventListener('click', closeAssign);
+      document.getElementById('assignBackdrop').addEventListener('click', function(e){
+        if (e.target === this) closeAssign();
+      });
+      document.getElementById('assignTentative').addEventListener('click', function(){
+        if (!assignJob.members.length){ toast('メンバーを1人以上選んでください。'); return; }
+        assignJob.status = 'tentative'; renderAssignStatus();
+        toast('仮割り振りにしました（事務側だけに表示されます）。');
+      });
+      document.getElementById('assignConfirm').addEventListener('click', function(){
+        if (!assignJob.members.length){ toast('メンバーを1人以上選んでください。'); return; }
+        assignJob.status = 'confirmed'; renderAssignStatus();
+        toast('手配を確定しました。LINE側の3画面に反映されます。');
+      });
+      renderCalendar(); renderDayLists();
+
+      /* ---------- 4. 出発報告の確認 ---------- */
+      /* 状態は「現在時刻 8:45」時点の見本データ。
+         reported: 出発報告の時刻 / alertAt: 開始1時間前の自動アラート時刻 / deadline: 開始30分前（報告期限） */
+      var depJobs = [
+        { id:'Y-1205-011', start:'8:00', alertAt:'7:00', deadline:'7:30', site:'八王子・A様邸',
+          address:'東京都八王子市明神町2-3-5', assign:'confirmed',
+          members:[ { name:'田中', reported:'7:12' }, { name:'高橋', reported:null } ] },
+        { id:'Y-1205-012', start:'8:30', alertAt:'7:30', deadline:'8:00', site:'サンライズ調布 102号室',
+          address:'東京都調布市布田1-8-3', assign:'tentative',
+          members:[ { name:'小島', reported:'8:05' }, { name:'鈴木', reported:null } ] },
+        { id:'Y-1205-020', start:'13:30', alertAt:'12:30', deadline:'13:00', site:'小平・W様邸',
+          address:'東京都小平市小川町1-4-18', assign:'confirmed',
+          members:[ { name:'小島', reported:null }, { name:'田中', reported:null }, { name:'山田', reported:null } ] }
+      ];
+      function toMin(t){ var p = t.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+      var DEP_NOW = toMin('8:45'); /* 見本の現在時刻 */
+      function depState(job, m){
+        if (m.reported) return 'departed';
+        /* 期限（開始30分前）を過ぎていれば「遅刻かも」 */
+        return toMin(job.deadline) <= DEP_NOW ? 'late' : 'waiting';
+      }
+      function renderDeparts(){
+        var box = document.getElementById('depList');
+        box.innerHTML = '';
+        var counts = { departed:0, waiting:0, late:0 };
+        depJobs.forEach(function(job){
+          job.members.forEach(function(m){ counts[depState(job, m)]++; });
+          var hasLate = job.members.some(function(m){ return depState(job, m) === 'late'; });
+          var card = document.createElement('article');
+          card.className = 'dep-card' + (hasLate ? ' has-late' : '');
+          var rows = job.members.map(function(m){
+            var st = depState(job, m);
+            var pill, time, note;
+            if (st === 'departed'){
+              pill = '<span class="pill pill-departed">報告済み</span>';
+              time = m.reported + ' に出発報告';
+              note = '';
+            } else if (st === 'late'){
+              pill = '<span class="pill pill-late">遅刻かも</span>';
+              time = '未報告';
+              note = '期限 ' + job.deadline + ' を過ぎています ／ 自動アラート送信済み（' + job.alertAt + '）';
+            } else {
+              pill = '<span class="pill pill-waiting">未報告</span>';
+              time = '未報告';
+              note = '報告期限 ' + job.deadline + '（自動アラートは ' + job.alertAt + '）';
+            }
+            return '<div class="dep-member' + (st === 'late' ? ' late' : '') + '">' +
+              '<span class="m-name">' + m.name + '</span>' + pill +
+              '<span class="m-time">' + time + '</span><span class="spacer"></span>' +
+              (note ? '<span class="m-note">' + note + '</span>' : '') + '</div>';
+          }).join('');
+          card.innerHTML =
+            '<div class="dep-top"><div><span class="caseid">' + job.id + '　開始 ' + job.start + '</span><br>' +
+            '<span class="d-site">' + job.site + '</span></div><span class="spacer"></span>' +
+            '<span class="pill ' + STATUS[job.assign].pill + '">' + STATUS[job.assign].label + '</span></div>' +
+            '<div class="dep-members">' + rows + '</div>';
+          box.appendChild(card);
+        });
+        document.getElementById('depSummary').innerHTML =
+          '<span>全' + (counts.departed + counts.waiting + counts.late) + '名：</span>' +
+          '<span class="pill pill-departed">報告済み ' + counts.departed + '名</span>' +
+          '<span class="pill pill-waiting">未報告（期限前） ' + counts.waiting + '名</span>' +
+          '<span class="pill pill-late">遅刻かも ' + counts.late + '名</span>';
+        var badge = document.getElementById('depBadge');
+        badge.textContent = '遅刻かも' + counts.late + '名';
+        badge.style.display = counts.late ? '' : 'none';
+      }
+      renderDeparts();
+
+      /* ---------- 5. 完了報告の確認 ---------- */
+      var reports = [
+        { id:'Y-1204-003', date:'12月4日（金）', site:'立川・M様邸', members:['鈴木','高橋'],
+          start:'9:05', end:'13:40', rest:'12:00〜13:00', wait:'なし',
+          extra:'開梱・施工補助：あり／天板乗せ：なし／浴槽（洗い場乗せ）：なし',
+          craftsman:'川口さん', note:'終了が予定より40分延びました。', flags:['残業'], cert:true, checked:false },
+        { id:'Y-1204-001', date:'12月4日（金）', site:'グリーンヒルズ府中 305号室', members:['小島','田中','佐藤'],
+          start:'8:30', end:'12:10', rest:'なし', wait:'あり',
+          extra:'開梱・施工補助：あり／天板乗せ：あり／浴槽（洗い場乗せ）：なし',
+          craftsman:'川口さん', note:'', flags:[], cert:null, checked:false },
+        { id:'Y-1204-002', date:'12月4日（金）', site:'青葉台・K様邸', members:['佐藤','鈴木'],
+          start:'13:20', end:'16:05', rest:'なし', wait:'なし',
+          extra:'開梱・施工補助：なし／天板乗せ：なし／浴槽（洗い場乗せ）：あり',
+          craftsman:'森田さん', note:'外壁に小さな傷あり（職人さん確認済み）。開始が20分遅れました。', flags:['遅刻','破損'], cert:false, checked:false },
+        { id:'Y-1203-008', date:'12月3日（木）', site:'国分寺・T様邸', members:['小島','山田'],
+          start:'9:00', end:'12:00', rest:'なし', wait:'なし',
+          extra:'開梱・施工補助：あり／天板乗せ：なし／浴槽（洗い場乗せ）：なし',
+          craftsman:'森田さん', note:'', flags:[], cert:null, checked:true }
+      ];
+      var repFilter = 'all';
+      var TRIANGLE = '<svg width="13" height="12" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1 L23 21 H1 Z" fill="#3E2723"/><rect x="11" y="8" width="2.4" height="7" fill="#F9A825"/><rect x="11" y="17" width="2.4" height="2.4" fill="#F9A825"/></svg>';
+
+      function renderReports(){
+        var box = document.getElementById('repList');
+        box.innerHTML = '';
+        reports.filter(function(r){
+          if (repFilter === 'flagged') return r.flags.length > 0;
+          if (repFilter === 'unchecked') return !r.checked;
+          if (repFilter === 'checked') return r.checked;
+          return true;
+        }).forEach(function(r){
+          var card = document.createElement('article');
+          card.className = 'rep-card' + (r.flags.length ? ' flagged' : '') + (r.checked ? ' checked' : '');
+          var flagsHtml = r.flags.length
+            ? '<span class="alert-mark">' + TRIANGLE + '要確認：' + r.flags.join('・') + '</span>' : '';
+          var certHtml = '';
+          if (r.flags.indexOf('残業') >= 0){
+            certHtml = r.cert
+              ? '<span class="cert has">残業証明書：添付あり</span>'
+              : '<span class="cert">残業証明書：添付なし</span>';
+          }
+          card.innerHTML =
+            '<div class="rep-top"><div><span class="caseid">' + r.id + '　' + r.date + '</span><br>' +
+            '<span class="r-site">' + r.site + '</span></div><span class="spacer"></span>' + flagsHtml +
+            (r.checked ? '<span class="pill pill-done">確認済み</span>' : '<span class="pill pill-unconfirmed">未確認</span>') + '</div>' +
+            '<div class="rep-grid">' +
+            '<div><div class="k">実際に行ったメンバー</div><div class="v">' + r.members.join('・') + '（' + r.members.length + '名）</div></div>' +
+            '<div><div class="k">開始 〜 終了</div><div class="v">' + r.start + ' 〜 ' + r.end + '</div></div>' +
+            '<div><div class="k">昼休憩</div><div class="v">' + r.rest + '</div></div>' +
+            '<div><div class="k">天板乗せ待機</div><div class="v">' + r.wait + '</div></div>' +
+            '<div><div class="k">追加作業</div><div class="v">' + r.extra + '</div></div>' +
+            '<div><div class="k">職人名</div><div class="v">' + r.craftsman + '</div></div>' +
+            '</div>' +
+            (r.note ? '<p class="rep-note" style="margin:10px 0 0;">その他：' + r.note + '</p>' : '') +
+            '<div class="rep-foot">' + certHtml + '<span class="rep-note">報告メールは会社メールに送信済み</span><span class="spacer"></span></div>';
+          var foot = card.querySelector('.rep-foot');
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn btn-sm' + (r.checked ? ' gray' : '');
+          btn.textContent = r.checked ? '確認済み' : '確認済みにする';
+          btn.disabled = r.checked;
+          btn.addEventListener('click', function(){
+            r.checked = true; renderReports();
+            toast('「' + r.site + '」の報告を確認済みにしました。売上・メンバー実績に反映されます。');
+          });
+          foot.appendChild(btn);
+          box.appendChild(card);
+        });
+        if (!box.children.length) box.innerHTML = '<p class="sub">この絞り込みに合う報告はありません。</p>';
+        var left = reports.filter(function(r){ return !r.checked; }).length;
+        var badge = document.getElementById('repBadge');
+        badge.textContent = left + '件'; badge.style.display = left ? '' : 'none';
+      }
+      document.querySelectorAll('#repFilter .chip').forEach(function(chip){
+        chip.addEventListener('click', function(){
+          document.querySelectorAll('#repFilter .chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+          chip.setAttribute('aria-pressed','true');
+          repFilter = chip.dataset.f; renderReports();
+        });
+      });
+      renderReports();
+
+      /* ---------- 6. 売上：スプレッドシート導線 ---------- */
+      document.querySelectorAll('[data-sheet]').forEach(function(b){
+        b.addEventListener('click', function(){
+          toast('見本のため、' + b.dataset.sheet + 'のスプレッドシートは開けません。');
+        });
+      });
+    </script>
+  </body>
+</html>

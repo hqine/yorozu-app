@@ -2,3 +2,16 @@ name = "yorozu-app"
 main = "src/worker.js"
 compatibility_date = "2026-11-30"
 workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/demo", "/demo/*", "/admin", "/admin/*", "/office", "/office/*", "/office-shell*", "/office-login*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yorozu-app"
+database_id = "911aa0cb-03d2-4a37-bc1d-f15549fe82a9"
+
+[triggers]
+crons = ["*/5 * * * *"]
