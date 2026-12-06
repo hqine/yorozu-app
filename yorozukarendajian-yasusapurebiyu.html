@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>よろずカレンダー見やすさプレビュー</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --page-bg: #eef1ee;
+        --page-ink: #22302a;
+        --page-sub: #5c6d64;
+        --frame: #101613;
+        --phone-bg: #f6f8f6;
+        --surface: #ffffff;
+        --ink: #1c2a23;
+        --sub: #5d6f66;
+        --line: #dde5de;
+        --green: #17814e;
+        --green-dark: #0f6a3e;
+        --green-soft: #e2f2e7;
+        --green-softer: #eef7f0;
+        --amber-bg: #fdf0cd;
+        --amber-ink: #7a5b00;
+        --amber-dot: #d9a400;
+        --gray-bg: #e8ebea;
+        --gray-ink: #4c5a53;
+        --gray-dot: #8b9790;
+        --sun: #c2432f;
+        --sat: #2f5fc2;
+        --shadow: 0 24px 60px rgba(16, 32, 24, 0.28);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #141a17;
+          --page-ink: #e6efe9;
+          --page-sub: #9db3a6;
+          --frame: #000000;
+          --phone-bg: #171d1a;
+          --surface: #212a25;
+          --ink: #e8f0ea;
+          --sub: #a3b5aa;
+          --line: #33413a;
+          --green: #3cb371;
+          --green-dark: #7fd6a4;
+          --green-soft: #24402f;
+          --green-softer: #1e2c23;
+          --amber-bg: #4a3d16;
+          --amber-ink: #f2d67c;
+          --amber-dot: #e5b93c;
+          --gray-bg: #333d38;
+          --gray-ink: #c3cec7;
+          --gray-dot: #9aa79f;
+          --sun: #ff9a86;
+          --sat: #93b8ff;
+          --shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+        background: var(--page-bg);
+        color: var(--page-ink);
+        -webkit-text-size-adjust: 100%;
+      }
+      button { font-family: inherit; cursor: pointer; }
+
+      .page {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 20px 14px 36px;
+      }
+      .page-lead {
+        margin: 0 4px 16px;
+        font-size: 15px;
+        line-height: 1.75;
+        color: var(--page-sub);
+      }
+      .page-lead strong { color: var(--page-ink); }
+
+      /* ---------- phone frame ---------- */
+      .phone {
+        background: var(--frame);
+        border-radius: 40px;
+        padding: 10px;
+        box-shadow: var(--shadow);
+        max-width: 410px;
+        margin: 0 auto;
+      }
+      .screen {
+        background: var(--phone-bg);
+        border-radius: 31px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 720px;
+      }
+
+      /* app bar */
+      .appbar {
+        background: var(--green);
+        color: #fff;
+        padding: 14px 16px 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .burger {
+        width: 38px; height: 38px; flex: none;
+        display: flex; flex-direction: column; justify-content: center; gap: 5px;
+        background: rgba(255,255,255,0.16);
+        border: none; border-radius: 10px; padding: 0 10px;
+      }
+      .burger span { display: block; height: 2.5px; border-radius: 2px; background: #fff; }
+      .appbar h1 { font-size: 19px; font-weight: 900; margin: 0; letter-spacing: 0.02em; }
+      .appbar .who { margin-left: auto; font-size: 12.5px; font-weight: 700; opacity: 0.92; white-space: nowrap; }
+
+      /* view switch */
+      .viewswitch {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+        background: var(--surface);
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .viewswitch button {
+        min-height: 46px;
+        border: 2px solid var(--line);
+        background: var(--surface);
+        color: var(--sub);
+        border-radius: 12px;
+        font-size: 14.5px; font-weight: 700; line-height: 1.3;
+        padding: 6px 4px;
+      }
+      .viewswitch button small { display: block; font-size: 11px; font-weight: 500; }
+      .viewswitch button[aria-pressed="true"] {
+        background: var(--green-soft);
+        border-color: var(--green);
+        color: var(--green-dark);
+      }
+
+      .body-pad { padding: 14px 12px 18px; }
+
+      /* month nav */
+      .monthnav {
+        display: flex; align-items: center; gap: 8px;
+        margin-bottom: 12px;
+      }
+      .monthnav .mtitle {
+        flex: 1; text-align: center;
+        font-size: 21px; font-weight: 900; color: var(--ink);
+        letter-spacing: 0.02em;
+      }
+      .monthnav button {
+        min-height: 44px; min-width: 44px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 12px;
+        font-size: 14px; font-weight: 700;
+        padding: 0 10px;
+      }
+      .monthnav button.today-btn {
+        border-color: var(--green); color: var(--green-dark); background: var(--green-softer);
+      }
+      .monthnav button:active { transform: scale(0.97); }
+
+      /* calendar grid */
+      .cal {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 10px 8px 12px;
+      }
+      .weekhead {
+        display: grid; grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        font-size: 13px; font-weight: 700; color: var(--sub);
+        padding-bottom: 6px;
+      }
+      .weekhead .sun { color: var(--sun); }
+      .weekhead .sat { color: var(--sat); }
+      .grid {
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+      }
+      .cell {
+        position: relative;
+        min-height: 62px;
+        border: 1.5px solid transparent;
+        background: transparent;
+        border-radius: 12px;
+        padding: 5px 2px 4px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        color: var(--ink);
+      }
+      .cell.office { min-height: 76px; }
+      .cell .dnum { font-size: 19px; font-weight: 900; line-height: 1.1; }
+      .cell.sun .dnum { color: var(--sun); }
+      .cell.sat .dnum { color: var(--sat); }
+      .cell .cnt {
+        font-size: 12.5px; font-weight: 900; line-height: 1;
+        color: var(--green-dark);
+        background: var(--green-soft);
+        border-radius: 999px;
+        padding: 3px 7px;
+      }
+      .cell .cnt.none { visibility: hidden; }
+      .cell .ownmark {
+        font-size: 10px; font-weight: 900; line-height: 1;
+        color: #fff; background: var(--green);
+        border-radius: 999px; padding: 2.5px 6px;
+      }
+      .cell .ownmark.none { visibility: hidden; }
+      .cell .breakdown {
+        font-size: 10.5px; font-weight: 700; line-height: 1.35;
+        color: var(--sub); text-align: center;
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 0 5px;
+      }
+      .cell .breakdown .b { white-space: nowrap; }
+      .cell .breakdown .dot {
+        display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+        margin-right: 2px; vertical-align: 1px;
+      }
+      .dot-g { background: var(--green); }
+      .dot-y { background: var(--amber-dot); }
+      .dot-n { background: var(--gray-dot); }
+      .cell.is-today { border-color: var(--green); background: var(--green-softer); }
+      .cell.is-today .todaytag {
+        position: absolute; top: -7px; right: -2px;
+        font-size: 9.5px; font-weight: 900; color: #fff; background: var(--green);
+        border-radius: 999px; padding: 2px 6px; line-height: 1;
+      }
+      .cell.is-selected {
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .cell.is-selected .dnum,
+      .cell.is-selected.sun .dnum,
+      .cell.is-selected.sat .dnum { color: #fff; }
+      .cell.is-selected .cnt { background: rgba(255,255,255,0.92); color: var(--green-dark); }
+      .cell.is-selected .ownmark { background: #fff; color: var(--green-dark); }
+      .cell.is-selected .breakdown { color: rgba(255,255,255,0.95); }
+      .cell:active { transform: scale(0.96); }
+      .cell.blank { pointer-events: none; }
+
+      /* legend */
+      .legend[hidden] { display: none; }
+      .legend {
+        display: flex; flex-wrap: wrap; gap: 6px 14px;
+        margin: 10px 2px 0;
+        font-size: 12px; font-weight: 700; color: var(--sub);
+      }
+      .legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+      .legend .ownpill {
+        display: inline-block; font-size: 10px; font-weight: 900; color: #fff; background: var(--green);
+        border-radius: 999px; padding: 2px 6px; margin-right: 4px; line-height: 1.2;
+      }
+      .legend .todaybox {
+        display: inline-block; width: 11px; height: 11px; border: 2px solid var(--green);
+        border-radius: 4px; margin-right: 4px; vertical-align: -1px; background: var(--green-softer);
+      }
+
+      /* day list */
+      .dayhead {
+        display: flex; align-items: baseline; gap: 8px;
+        margin: 20px 2px 10px;
+      }
+      .dayhead h2 { font-size: 20px; font-weight: 900; margin: 0; color: var(--ink); }
+      .dayhead .dcount {
+        font-size: 14px; font-weight: 900; color: var(--green-dark);
+        background: var(--green-soft); border-radius: 999px; padding: 3px 10px;
+      }
+      .cards { display: flex; flex-direction: column; gap: 10px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        display: flex; gap: 14px;
+      }
+      .card .time {
+        flex: none; width: 62px;
+        font-size: 21px; font-weight: 900; color: var(--green-dark);
+        line-height: 1.15; padding-top: 1px;
+      }
+      .card .time small { display: block; font-size: 11px; font-weight: 700; color: var(--sub); margin-top: 3px; }
+      .card .main { flex: 1; min-width: 0; }
+      .card .sitename {
+        font-size: 16.5px; font-weight: 900; color: var(--ink); line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      .card .addr {
+        font-size: 13.5px; color: var(--sub); line-height: 1.55; margin-top: 3px;
+        overflow-wrap: anywhere;
+      }
+      .card .meta {
+        font-size: 13.5px; color: var(--ink); line-height: 1.6; margin-top: 7px;
+        overflow-wrap: anywhere;
+      }
+      .card .meta .lbl { color: var(--sub); font-weight: 700; font-size: 12px; margin-right: 5px; }
+      .ownlabel {
+        display: inline-block;
+        font-size: 11.5px; font-weight: 900; color: #fff; background: var(--green);
+        border-radius: 999px; padding: 3px 9px; margin-bottom: 6px; line-height: 1.3;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px; font-weight: 900;
+        border-radius: 999px; padding: 3px 10px; margin-bottom: 6px; line-height: 1.4;
+      }
+      .badge.confirmed { background: var(--green-soft); color: var(--green-dark); }
+      .badge.tentative { background: var(--amber-bg); color: var(--amber-ink); }
+      .badge.unconfirmed { background: var(--gray-bg); color: var(--gray-ink); }
+      .empty {
+        background: var(--surface);
+        border: 1.5px dashed var(--line);
+        border-radius: 16px;
+        padding: 26px 16px;
+        text-align: center;
+        font-size: 15px; font-weight: 700; color: var(--sub); line-height: 1.7;
+      }
+
+      /* rich menu mock */
+      .richmenu {
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+        display: grid; grid-template-columns: repeat(3, 1fr);
+      }
+      .richmenu div {
+        min-height: 52px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12.5px; font-weight: 700; color: var(--sub);
+        border-top: 1px solid var(--line);
+        padding: 6px 2px; text-align: center; line-height: 1.3;
+      }
+      .richmenu div:nth-child(-n+3) { border-top: none; }
+      .richmenu div.active { background: var(--green-soft); color: var(--green-dark); font-weight: 900; }
+
+      .page-note {
+        margin: 16px 4px 0;
+        font-size: 13.5px; line-height: 1.8; color: var(--page-sub);
+      }
+      @media (max-width: 430px) {
+        .page { padding: 12px 8px 28px; }
+        .phone { border-radius: 30px; padding: 6px; }
+        .screen { border-radius: 25px; min-height: 660px; }
+        .cell { min-height: 58px; }
+        .cell.office { min-height: 72px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <p class="page-lead">
+        カレンダーの出し方のプレビューです。<strong>月カレンダーで件数を先に見て、日付を押すとその日の現場だけが下に出ます。</strong>作業員側と事務側は、上のボタンで切り替えて見比べられます。現場名・住所はすべて架空のサンプルです。
+      </p>
+
+      <div class="phone" role="region" aria-label="スマホ画面のプレビュー">
+        <div class="screen">
+          <div class="appbar">
+            <button class="burger" type="button" aria-label="メニュー（プレビューでは開きません）"><span></span><span></span><span></span></button>
+            <h1>カレンダー</h1>
+            <span class="who">小島さん</span>
+          </div>
+
+          <div class="viewswitch" role="group" aria-label="表示の切り替え">
+            <button type="button" id="btnWorker" aria-pressed="true">作業員側<small>カレンダー</small></button>
+            <button type="button" id="btnOffice" aria-pressed="false">事務側<small>手配・未確定カレンダー</small></button>
+          </div>
+
+          <div class="body-pad">
+            <div class="monthnav">
+              <button type="button" id="prevMonth" aria-label="前月へ">‹ 前月</button>
+              <div class="mtitle" id="monthTitle">2026年12月</div>
+              <button type="button" class="today-btn" id="todayBtn">今日</button>
+              <button type="button" id="nextMonth" aria-label="翌月へ">翌月 ›</button>
+            </div>
+
+            <div class="cal">
+              <div class="weekhead" aria-hidden="true">
+                <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+              </div>
+              <div class="grid" id="grid"></div>
+            </div>
+
+            <div class="legend" id="legendWorker">
+              <span><span class="todaybox"></span>今日（12/6）</span>
+              <span><span class="ownpill">自分</span>自分の現場がある日</span>
+              <span>件数＝確定済みの現場数</span>
+            </div>
+            <div class="legend" id="legendOffice" hidden>
+              <span><span class="dot dot-n"></span>未確定</span>
+              <span><span class="dot dot-y"></span>仮割り振り</span>
+              <span><span class="dot dot-g"></span>確定</span>
+              <span>セルの下段に内訳の件数</span>
+            </div>
+
+            <div class="dayhead">
+              <h2 id="dayHeading">12月7日（月）</h2>
+              <span class="dcount" id="dayCount">2件</span>
+            </div>
+            <div class="cards" id="dayList"></div>
+          </div>
+
+          <nav class="richmenu" aria-label="リッチメニュー（位置の目安）">
+            <div>出発報告</div>
+            <div>今日の現場</div>
+            <div class="active">カレンダー</div>
+            <div>現場完了報告</div>
+            <div>Q&amp;A・職人情報</div>
+            <div>周辺マップ</div>
+          </nav>
+        </div>
+      </div>
+
+      <p class="page-note">
+        確かめ方：12/7と12/8を押すと下の一覧だけが切り替わります。現場のない日を押すと空の表示になります。「翌月」で2027年1月へ進めます。事務側では、日付セルの下段に未確定・仮割り振り・確定の内訳が出ます。
+      </p>
+    </main>
+
+    <script>
+      var TODAY = "2026-12-06";
+      var WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+
+      /* 作業員側：確定済みのみ。own = 小島の現場 */
+      var workerJobs = {
+        "2026-12-03": [
+          { time: "8:00", name: "サンプル新築D邸（木造2階）", addr: "サンプル市北町 4-5-6（架空の住所）", members: "ほか3名", own: false }
+        ],
+        "2026-12-07": [
+          { time: "8:00", name: "サンプル新築A邸（キッチン搬入）", addr: "サンプル市中央町 1-1-1（架空の住所）", members: "小島、ほか2名", own: true },
+          { time: "13:00", name: "サンプル新築B邸（ユニットバス搬入）", addr: "サンプル市南町 2-3-4（架空の住所）", members: "ほか3名", own: false }
+        ],
+        "2026-12-08": [
+          { time: "8:30", name: "サンプル新築C邸（キッチン搬入）", addr: "サンプル市東町 5-6-7（架空の住所）", members: "小島、ほか1名", own: true }
+        ],
+        "2026-12-10": [
+          { time: "9:00", name: "サンプル新築G邸（キッチン搬入）", addr: "サンプル市西町 3-2-1（架空の住所）", members: "ほか2名", own: false }
+        ],
+        "2026-12-14": [
+          { time: "8:00", name: "サンプル新築H邸（ユニットバス搬入）", addr: "サンプル市中央町 6-7-8（架空の住所）", members: "小島、ほか2名", own: true },
+          { time: "13:30", name: "サンプル新築I邸（キッチン搬入）", addr: "サンプル市北町 9-1-2（架空の住所）", members: "ほか2名", own: false }
+        ],
+        "2026-12-19": [
+          { time: "8:00", name: "サンプル新築J邸（キッチン搬入）", addr: "サンプル市南町 7-8-9（架空の住所）", members: "ほか3名", own: false }
+        ],
+        "2026-12-23": [
+          { time: "8:30", name: "サンプル新築K邸（ユニットバス搬入）", addr: "サンプル市東町 2-2-2（架空の住所）", members: "小島、ほか1名", own: true }
+        ],
+        "2027-01-06": [
+          { time: "8:00", name: "サンプル新築L邸（キッチン搬入）", addr: "サンプル市中央町 3-3-3（架空の住所）", members: "小島、ほか2名", own: true }
+        ],
+        "2027-01-12": [
+          { time: "8:00", name: "サンプル新築M邸（キッチン搬入）", addr: "サンプル市西町 8-8-8（架空の住所）", members: "ほか3名", own: false },
+          { time: "13:00", name: "サンプル新築N邸（ユニットバス搬入）", addr: "サンプル市北町 5-5-5（架空の住所）", members: "ほか2名", own: false }
+        ],
+        "2027-01-20": [
+          { time: "9:00", name: "サンプル新築O邸（キッチン搬入）", addr: "サンプル市南町 4-4-4（架空の住所）", members: "ほか2名", own: false }
+        ]
+      };
+
+      /* 事務側：状態つき。status: confirmed / tentative / unconfirmed */
+      var officeJobs = {
+        "2026-12-03": [
+          { time: "8:00", name: "サンプル新築D邸（木造2階）", addr: "サンプル市北町 4-5-6（架空の住所）", request: "3名・午前いっぱい", members: "担当 3名", status: "confirmed" },
+          { time: "13:00", name: "サンプル新築P邸（キッチン搬入）", addr: "サンプル市東町 6-1-3（架空の住所）", request: "2名・2時間ほど", members: "仮：2名", status: "tentative" }
+        ],
+        "2026-12-07": [
+          { time: "8:00", name: "サンプル新築A邸（キッチン搬入）", addr: "サンプル市中央町 1-1-1（架空の住所）", request: "3名・午前いっぱい", members: "小島、ほか2名", status: "confirmed" },
+          { time: "10:30", name: "サンプル新築E邸（ユニットバス搬入）", addr: "サンプル市西町 1-4-2（架空の住所）", request: "2名・3時間ほど", members: "仮：小島、ほか1名", status: "tentative" },
+          { time: "13:00", name: "サンプル新築F邸（キッチン搬入）", addr: "サンプル市南町 9-2-5（架空の住所）", request: "2名・午後いっぱい", members: "未定", status: "unconfirmed" }
+        ],
+        "2026-12-08": [
+          { time: "8:30", name: "サンプル新築C邸（キッチン搬入）", addr: "サンプル市東町 5-6-7（架空の住所）", request: "2名・午前いっぱい", members: "小島、ほか1名", status: "confirmed" },
+          { time: "13:30", name: "サンプル新築Q邸（ユニットバス搬入）", addr: "サンプル市北町 3-7-1（架空の住所）", request: "3名・2時間ほど", members: "未定", status: "unconfirmed" }
+        ],
+        "2026-12-10": [
+          { time: "9:00", name: "サンプル新築G邸（キッチン搬入）", addr: "サンプル市西町 3-2-1（架空の住所）", request: "2名・午前いっぱい", members: "担当 2名", status: "confirmed" },
+          { time: "11:00", name: "サンプル新築R邸（キッチン搬入）", addr: "サンプル市中央町 8-3-6（架空の住所）", request: "2名・2時間ほど", members: "未定", status: "unconfirmed" },
+          { time: "14:00", name: "サンプル新築S邸（ユニットバス搬入）", addr: "サンプル市南町 2-9-4（架空の住所）", request: "3名・午後いっぱい", members: "未定", status: "unconfirmed" }
+        ],
+        "2026-12-14": [
+          { time: "8:00", name: "サンプル新築H邸（ユニットバス搬入）", addr: "サンプル市中央町 6-7-8（架空の住所）", request: "3名・午前いっぱい", members: "小島、ほか2名", status: "confirmed" },
+          { time: "13:30", name: "サンプル新築I邸（キッチン搬入）", addr: "サンプル市北町 9-1-2（架空の住所）", request: "2名・2時間ほど", members: "担当 2名", status: "confirmed" },
+          { time: "15:00", name: "サンプル新築T邸（キッチン搬入）", addr: "サンプル市東町 4-8-2（架空の住所）", request: "2名・1時間ほど", members: "仮：2名", status: "tentative" }
+        ],
+        "2027-01-06": [
+          { time: "8:00", name: "サンプル新築L邸（キッチン搬入）", addr: "サンプル市中央町 3-3-3（架空の住所）", request: "3名・午前いっぱい", members: "小島、ほか2名", status: "confirmed" },
+          { time: "13:00", name: "サンプル新築U邸（キッチン搬入）", addr: "サンプル市西町 7-1-9（架空の住所）", request: "2名・2時間ほど", members: "未定", status: "unconfirmed" }
+        ],
+        "2027-01-12": [
+          { time: "8:00", name: "サンプル新築M邸（キッチン搬入）", addr: "サンプル市西町 8-8-8（架空の住所）", request: "3名・午前いっぱい", members: "担当 3名", status: "confirmed" },
+          { time: "13:00", name: "サンプル新築N邸（ユニットバス搬入）", addr: "サンプル市北町 5-5-5（架空の住所）", request: "2名・午後いっぱい", members: "担当 2名", status: "confirmed" }
+        ]
+      };
+
+      var STATUS = {
+        confirmed: { label: "確定", cls: "confirmed" },
+        tentative: { label: "仮割り振り", cls: "tentative" },
+        unconfirmed: { label: "未確定", cls: "unconfirmed" }
+      };
+
+      var state = {
+        view: "worker",
+        year: 2026,
+        month: 11, /* 0-based: 12月 */
+        selected: "2026-12-07"
+      };
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function key(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+      function data() { return state.view === "worker" ? workerJobs : officeJobs; }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function render() {
+        var jobs = data();
+        document.getElementById("monthTitle").textContent = state.year + "年" + (state.month + 1) + "月";
+        document.getElementById("btnWorker").setAttribute("aria-pressed", state.view === "worker" ? "true" : "false");
+        document.getElementById("btnOffice").setAttribute("aria-pressed", state.view === "office" ? "true" : "false");
+        document.getElementById("legendWorker").hidden = state.view !== "worker";
+        document.getElementById("legendOffice").hidden = state.view !== "office";
+
+        /* grid */
+        var first = new Date(state.year, state.month, 1);
+        var startDay = first.getDay();
+        var daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+        var html = "";
+        for (var i = 0; i < startDay; i++) html += '<span class="cell blank"></span>';
+        for (var d = 1; d <= daysInMonth; d++) {
+          var k = key(state.year, state.month, d);
+          var dow = new Date(state.year, state.month, d).getDay();
+          var list = jobs[k] || [];
+          var cls = "cell" + (state.view === "office" ? " office" : "");
+          if (dow === 0) cls += " sun";
+          if (dow === 6) cls += " sat";
+          if (k === TODAY) cls += " is-today";
+          if (k === state.selected) cls += " is-selected";
+          html += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-label="' +
+            (state.month + 1) + "月" + d + "日（" + WEEK[dow] + "）" + (list.length ? " " + list.length + "件" : "") + '">';
+          if (k === TODAY) html += '<span class="todaytag">今日</span>';
+          html += '<span class="dnum">' + d + "</span>";
+          if (state.view === "worker") {
+            var own = list.some(function (j) { return j.own; });
+            html += '<span class="cnt' + (list.length ? "" : " none") + '">' + (list.length ? list.length + "件" : "0件") + "</span>";
+            html += '<span class="ownmark' + (own ? "" : " none") + '">自分</span>';
+          } else {
+            var c = { confirmed: 0, tentative: 0, unconfirmed: 0 };
+            list.forEach(function (j) { c[j.status]++; });
+            html += '<span class="cnt' + (list.length ? "" : " none") + '">' + (list.length ? list.length + "件" : "0件") + "</span>";
+            if (list.length) {
+              html += '<span class="breakdown">' +
+                '<span class="b"><span class="dot dot-n"></span>未' + c.unconfirmed + "</span>" +
+                '<span class="b"><span class="dot dot-y"></span>仮' + c.tentative + "</span>" +
+                '<span class="b"><span class="dot dot-g"></span>確' + c.confirmed + "</span>" +
+                "</span>";
+            }
+          }
+          html += "</button>";
+        }
+        document.getElementById("grid").innerHTML = html;
+
+        /* day list */
+        var parts = state.selected.split("-");
+        var sy = +parts[0], sm = +parts[1] - 1, sd = +parts[2];
+        var sdow = new Date(sy, sm, sd).getDay();
+        document.getElementById("dayHeading").textContent = (sm + 1) + "月" + sd + "日（" + WEEK[sdow] + "）";
+        var dayJobs = jobs[state.selected] || [];
+        document.getElementById("dayCount").textContent = dayJobs.length + "件";
+
+        var out = "";
+        if (!dayJobs.length) {
+          out = '<div class="empty">この日の現場はありません</div>';
+        } else if (state.view === "worker") {
+          dayJobs.forEach(function (j) {
+            out += '<article class="card"><div class="time">' + esc(j.time) + "<small>開始</small></div>" +
+              '<div class="main">' +
+              (j.own ? '<span class="ownlabel">自分の現場</span>' : "") +
+              '<div class="sitename">' + esc(j.name) + "</div>" +
+              '<div class="addr">' + esc(j.addr) + "</div>" +
+              '<div class="meta"><span class="lbl">メンバー</span>' + esc(j.members) + "</div>" +
+              "</div></article>";
+          });
+        } else {
+          dayJobs.forEach(function (j) {
+            var st = STATUS[j.status];
+            out += '<article class="card"><div class="time">' + esc(j.time) + "<small>開始</small></div>" +
+              '<div class="main">' +
+              '<span class="badge ' + st.cls + '">' + st.label + "</span>" +
+              '<div class="sitename">' + esc(j.name) + "</div>" +
+              '<div class="addr">' + esc(j.addr) + "</div>" +
+              '<div class="meta"><span class="lbl">依頼</span>' + esc(j.request) + "</div>" +
+              '<div class="meta"><span class="lbl">担当</span>' + esc(j.members) + "</div>" +
+              "</div></article>";
+          });
+        }
+        document.getElementById("dayList").innerHTML = out;
+      }
+
+      document.getElementById("grid").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-date]");
+        if (!btn) return;
+        state.selected = btn.getAttribute("data-date");
+        render();
+      });
+      document.getElementById("prevMonth").addEventListener("click", function () {
+        state.month--; if (state.month < 0) { state.month = 11; state.year--; }
+        state.selected = key(state.year, state.month, 1);
+        render();
+      });
+      document.getElementById("nextMonth").addEventListener("click", function () {
+        state.month++; if (state.month > 11) { state.month = 0; state.year++; }
+        state.selected = key(state.year, state.month, 1);
+        render();
+      });
+      document.getElementById("todayBtn").addEventListener("click", function () {
+        state.year = 2026; state.month = 11; state.selected = TODAY;
+        render();
+      });
+      document.getElementById("btnWorker").addEventListener("click", function () {
+        state.view = "worker"; render();
+      });
+      document.getElementById("btnOffice").addEventListener("click", function () {
+        state.view = "office"; render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
